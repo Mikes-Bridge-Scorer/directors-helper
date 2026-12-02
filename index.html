@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Director's Ruling Helper</title>
+<meta name="theme-color" content="#0a1628">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#0a1628;--navy2:#13233d;--gold:#c8aa5a;--cream:#f0e8d0;--ink:#1d2533;--muted:#5b6475;--bg:#f7f4ec;--card:#fff;--red:#c0392b;--line:#e3dccb}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Lato,Arial,sans-serif;font-size:17px;line-height:1.5}
+header{background:var(--navy);color:var(--cream);padding:14px 16px 12px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px}
+.top h1{font-family:Georgia,"Playfair Display",serif;font-weight:600;font-size:20px;margin:0;flex:1;color:var(--gold)}
+.top button{background:none;border:1px solid rgba(200,170,90,.5);color:var(--cream);border-radius:8px;padding:6px 10px;font-size:15px}
+.search{display:flex;gap:8px;margin-top:10px}
+.search input{flex:1;font-size:17px;padding:10px 12px;border-radius:10px;border:0;outline:none}
+.mic{width:46px;border-radius:10px;border:0;background:var(--gold);color:var(--navy);font-size:20px}
+.mic.on{background:var(--red);color:#fff}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.proto{background:#fff6d8;border:1px solid #e6d28f;border-radius:10px;padding:10px 12px;font-size:14px;color:#5a4a12;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--navy);color:var(--cream);border:0;border-radius:12px;padding:14px 12px;text-align:left;min-height:92px;font-size:16px;font-weight:600;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.tile small{color:var(--gold);font-weight:500;font-size:13px}
+.tile.soon{background:#3a4458;opacity:.75;cursor:default}
+.tile.soon small{color:#cfd5df}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:6px}
+h2{font-family:Georgia,serif;font-size:22px;margin:0 0 10px;color:var(--navy)}
+.q{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.q p.help{color:var(--muted);font-size:15px;margin:6px 0 0}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px 16px;font-size:17px;text-align:left;cursor:pointer}
+.suit{color:var(--red)}
+.opt .suit,.tile .suit{color:#ff8a80}
+.opt .sub{display:block;font-size:14px;color:#c9d2e0;margin-top:2px}
+.ruling{background:var(--card);border-radius:14px;border-top:5px solid var(--gold);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.ruling h3{margin:0 0 8px;font-size:19px;color:var(--navy)}
+.ruling ul{margin:8px 0 0;padding-left:20px}
+.ruling li{margin:6px 0}
+.laws{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.law{background:var(--cream);color:var(--navy);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:700}
+.note{margin-top:12px;font-size:14px;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px}
+.trail{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.trail div{margin:2px 0}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:10px;padding:11px;font-size:16px;font-weight:600;cursor:pointer}
+.btn.gold{background:var(--gold);border-color:var(--gold)}
+.results .tile{min-height:auto;margin-bottom:8px;width:100%}
+footer{text-align:center;font-size:13px;color:var(--muted);padding:0 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Director's Ruling Helper</h1><button id="homeBtn" aria-label="All topics">☰ Topics</button></div>
+  <div class="search"><input id="q" type="search" placeholder="Search: revoke, lead, insufficient…" autocomplete="off"><button class="mic" id="mic" aria-label="Speak a topic">🎤</button></div>
+</header>
+<main id="app"></main>
+<footer>Summaries in our own words, based on the Laws of Duplicate Bridge 2017. Check your local regulations.<br>Bridge at Sea · bridgescorer.com</footer>
+
+<script>
+// ---------- CONTENT ----------
+// Each topic: id, title, laws, keywords, start node. Nodes are questions {q, help, opts:[{t, sub, go}]}
+// or rulings {r: title, pts:[...], laws:[...], note}.
+const TOPICS = [
+ {id:'revoke', title:'Revoke', laws:'Laws 61–64', kw:'revoke revoked renege failed to follow suit not following suit established',
+  start:'rv1', nodes:{
+  rv1:{q:'Has the revoke been established?',
+       help:'It becomes established once the offender or his partner leads or plays to the next trick (or names or designates a card to be played), or makes or agrees a claim or concession.',
+       opts:[{t:'No, not yet established',go:'rv_fix'},{t:'Yes, it is established',go:'rv12'}]},
+  rv_fix:{r:'Correct the revoke now', pts:[
+       'The offender must withdraw the card and play a legal card instead.',
+       'If the offender is a defender, the withdrawn card becomes a major penalty card.',
+       'If it was declarer or dummy, the card simply goes back, with no penalty.',
+       'Each non-offender who played after the revoke may take back his card and play another, without penalty.',
+       'There is no trick transfer for a corrected revoke.'],
+       laws:['Law 62','Law 50'], note:'Read Law 62C carefully if the offender\'s partner has also played after the revoke.'},
+  rv12:{q:'Was the revoke made on trick 12?',
+       opts:[{t:'Yes, trick 12',go:'rv_t12'},{t:'No, an earlier trick',go:'rv_excl'}]},
+  rv_t12:{r:'Trick 12: correct it, no trick transfer', pts:[
+       'A revoke on the 12th trick must be corrected, even though it is established.',
+       'No tricks are transferred.',
+       'If a defender revoked before his partner played to trick 12, and the partner holds cards in two suits, the partner may not choose a play that could have been suggested by seeing the revoke card.'],
+       laws:['Law 62D','Law 64B7']},
+  rv_excl:{q:'Does any of these apply?',
+       help:'If so, there is no automatic trick transfer.',
+       opts:[{t:'None of these',go:'rv_won'},
+             {t:'The offending side won no trick from the revoke trick onwards',go:'rv_none'},
+             {t:'It is the same player\'s second revoke in the same suit',go:'rv_none'},
+             {t:'The revoke was failing to play a card faced on the table',sub:'including a card in dummy, or a penalty card',go:'rv_none'},
+             {t:'Both sides revoked on this board',go:'rv_none'},
+             {t:'Attention was drawn too late',sub:'after a non-offender called on the next board, or after the round ended',go:'rv_none'}]},
+  rv_none:{r:'No automatic trick transfer', pts:[
+       'The result stands as played, with no trick transfer.',
+       'But check equity: if the non-offending side has lost out because of the revoke, award an adjusted score as if the revoke had not happened.'],
+       laws:['Law 64B','Law 64C']},
+  rv_won:{q:'Did the revoking player win the revoke trick?',
+       opts:[{t:'Yes, the revoker won it',go:'rv_two'},{t:'No',go:'rv_one'}]},
+  rv_two:{r:'Transfer the revoke trick, plus one more if won', pts:[
+       'At the end of play, the revoke trick goes to the non-offending side.',
+       'One more trick is transferred if the offending side won any later trick.',
+       'Only tricks the offending side won from the revoke trick onwards can be transferred.',
+       'Equity: if this does not fully make up the non-offenders\' loss, adjust the score.'],
+       laws:['Law 64A1','Law 64C']},
+  rv_one:{q:'Did the offending side win the revoke trick or any later trick?',
+       opts:[{t:'Yes',go:'rv_1t'},{t:'No',go:'rv_none'}]},
+  rv_1t:{r:'Transfer one trick', pts:[
+       'At the end of play, one trick is transferred to the non-offending side.',
+       'Only a trick the offending side won from the revoke trick onwards can be transferred.',
+       'Equity: if this does not fully make up the non-offenders\' loss, adjust the score.'],
+       laws:['Law 64A2','Law 64C']}
+ }},
+
+ {id:'olot', title:'Opening lead out of turn', laws:'Law 54', kw:'opening lead out of turn wrong defender led first lead wrong person led face up',
+  start:'ol1', nodes:{
+  ol1:{q:'Was the lead made face up or face down?',
+       opts:[{t:'Face down',go:'ol_down'},{t:'Face up',go:'ol_seen'}]},
+  ol_down:{r:'Face-down lead out of turn', pts:[
+       'The card goes back to the defender\'s hand, with no rectification.',
+       'The correct defender then makes the opening lead.'],
+       laws:['Law 41A']},
+  ol_seen:{q:'Could declarer have seen any of dummy\'s cards?',
+       help:'For example, dummy has started to put the cards down.',
+       opts:[{t:'Yes',go:'ol_must'},{t:'No',go:'ol_opts'}]},
+  ol_must:{r:'Declarer must accept the lead', pts:[
+       'Once declarer could have seen dummy\'s cards, the lead out of turn is accepted.',
+       'Dummy is put down, and declarer plays the second card to the trick, from his own hand.'],
+       laws:['Law 54C','Law 54B']},
+  ol_opts:{q:'Explain declarer\'s options, then ask: what does declarer choose?',
+       help:'Declarer may accept the lead, accept it and become dummy, or ask the correct defender to lead.',
+       opts:[{t:'Accept the lead and play the hand',go:'ol_acc'},
+             {t:'Spread his hand and become dummy',go:'ol_dummy'},
+             {t:'Have the correct defender lead',go:'ol_ref'}]},
+  ol_acc:{r:'Lead accepted', pts:[
+       'Dummy is put down.',
+       'Declarer plays the second card to the trick, from his own hand.',
+       'If declarer plays the second card from dummy by mistake, that card stays played (unless it has to be changed to correct a revoke).'],
+       laws:['Law 54B','Law 53']},
+  ol_dummy:{r:'Declarer becomes dummy', pts:[
+       'Declarer puts his hand down, and his partner becomes declarer.',
+       'If declarer starts to spread his hand and exposes a card, he must spread the whole hand.',
+       'The new declarer plays to the trick from his own hand, which is fourth to play.'],
+       laws:['Law 54A']},
+  ol_ref:{r:'Correct defender leads; penalty card', pts:[
+       'The card led out of turn becomes a major penalty card, left face up on the table.',
+       'Before the correct defender leads, declarer may choose one of these:',
+       '1. Require him to lead the suit of the penalty card, or',
+       '2. Forbid him to lead that suit for as long as he keeps the lead.',
+       'If declarer chooses 1 or 2, the penalty card goes back to its owner\'s hand.',
+       'If declarer chooses neither, the defender may lead any card, and the penalty card stays on the table.'],
+       laws:['Law 54D','Law 56','Law 50D']}
+ }},
+
+ {id:'insuff', title:'Insufficient bid', laws:'Law 27', kw:'insufficient bid too low bid not high enough underbid bid lower',
+  start:'ib1', nodes:{
+  ib1:{q:'Has the offender\'s left-hand opponent (LHO) already called?',
+       opts:[{t:'Yes, LHO has called',go:'ib_acc'},{t:'No',go:'ib_ask'}]},
+  ib_acc:{r:'The insufficient bid is accepted', pts:[
+       'Once LHO calls, the insufficient bid counts as legal.',
+       'The auction carries on with no rectification.'],
+       laws:['Law 27A1']},
+  ib_ask:{q:'Offer LHO the option to accept the insufficient bid. Does LHO accept?',
+       opts:[{t:'Yes, LHO accepts',go:'ib_acc2'},{t:'No',go:'ib_sub'}]},
+  ib_acc2:{r:'Accepted: the auction continues', pts:[
+       'The insufficient bid is treated as legal.',
+       'LHO makes his call and the auction carries on, with no rectification.'],
+       laws:['Law 27A1']},
+  ib_sub:{q:'The offender must make a legal call instead. Which applies to the call he chooses?',
+       help:'You may take the offender away from the table to find out what his insufficient bid meant, and what his intended replacement would mean.',
+       opts:[{t:'The lowest sufficient bid in the same denomination(s)',sub:'e.g. 1♥ replaced by 2♥ with the same meaning',go:'ib_same'},
+             {t:'A comparable call',sub:'same or similar meaning, or a more precise version of it',go:'ib_comp'},
+             {t:'Any other bid, or a pass',go:'ib_other'},
+             {t:'A double or redouble',go:'ib_dbl'}]},
+  ib_same:{r:'No further rectification', pts:[
+       'The auction carries on normally.',
+       'There are no lead restrictions.',
+       'At the end of play: if you judge that the result could well have been different without the help the insufficient bid gave, and the non-offending side was damaged, award an adjusted score.'],
+       laws:['Law 27B1(a)','Law 27D']},
+  ib_comp:{r:'Comparable call: no further rectification', pts:[
+       'The auction carries on normally.',
+       'At the end of play: if you judge that the result could well have been different without the help the insufficient bid gave, and the non-offending side was damaged, award an adjusted score.'],
+       laws:['Law 27B1(b)','Law 23A','Law 27D']},
+  ib_other:{r:'Partner must pass throughout', pts:[
+       'The offender\'s partner must pass every time it is his turn to call, for the rest of the auction.',
+       'Lead restrictions may apply when the offending side defends.'],
+       laws:['Law 27B2','Law 23','Law 26']},
+  ib_dbl:{r:'Double or redouble not allowed', pts:[
+       'A double or redouble cannot replace an insufficient bid: it is cancelled and a pass is substituted.',
+       'The offender\'s partner must pass every time it is his turn to call, for the rest of the auction.',
+       'Lead restrictions may apply when the offending side defends.'],
+       laws:['Law 27B3','Law 23','Law 26'], note:'If the offender changed his call before you arrived, the change stands, unless LHO chooses to accept the insufficient bid. Then rule as above (Law 27C).'}
+ }},
+ {id:'lot', title:'Lead out of turn during play', laws:'Laws 53, 55', kw:'lead out of turn later wrong hand led from wrong hand declarer led from wrong hand', soon:true},
+ {id:'coot', title:'Call out of turn', laws:'Laws 28–32', kw:'call out of turn bid out of turn pass out of turn double out of turn', soon:true},
+ {id:'pen', title:'Exposed & penalty cards', laws:'Laws 49–51', kw:'exposed card penalty card dropped card major minor', soon:true},
+ {id:'claim', title:'Claims & concessions', laws:'Laws 68–71', kw:'claim concession claimed conceded contested claim', soon:true},
+ {id:'ui', title:'Hesitation & unauthorised information', laws:'Law 16', kw:'hesitation unauthorised information ui break in tempo slow pause huddle', soon:true}
+];
+
+// ---------- APP ----------
+const app=document.getElementById('app'), q=document.getElementById('q');
+let cur=null, path=[];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const suits=s=>esc(s).replace(/[♥♦]/g,m=>'<span class="suit">'+m+'</span>');
+
+function home(){
+  cur=null; path=[]; q.value='';
+  app.innerHTML=`<div class="proto"><b>Sample version.</b> Three topics are ready to try; the others are coming. The rulings are being checked.</div>
+  <div class="grid">${TOPICS.map(tile).join('')}</div>`;
+  bindTiles(); scrollTo(0,0);
+}
+function tile(t){
+  return t.soon?`<div class="tile soon">${esc(t.title)}<small>${t.laws} · coming soon</small></div>`
+   :`<button class="tile" data-id="${t.id}">${esc(t.title)}<small>${t.laws}</small></button>`;
+}
+function bindTiles(){app.querySelectorAll('button.tile').forEach(b=>b.onclick=()=>open(b.dataset.id));}
+function open(id){cur=TOPICS.find(t=>t.id===id); path=[]; show(cur.start);}
+function show(nid){
+  const n=cur.nodes[nid], trail=path.map(p=>`<div>• ${suits(p.q)} <b>${suits(p.a)}</b></div>`).join('');
+  let h=`<div class="crumb">${esc(cur.title)} · ${cur.laws}</div>`;
+  if(n.q){
+    h+=`<div class="q"><h2>${suits(n.q)}</h2>${n.help?`<p class="help">${suits(n.help)}</p>`:''}
+      <div class="opts">${n.opts.map((o,i)=>`<button class="opt" data-i="${i}">${suits(o.t)}${o.sub?`<span class="sub">${suits(o.sub)}</span>`:''}</button>`).join('')}</div></div>`;
+  } else {
+    h+=`<div class="ruling"><h3>${suits(n.r)}</h3><ul>${n.pts.map(p=>`<li>${suits(p)}</li>`).join('')}</ul>
+      <div class="laws">${n.laws.map(l=>`<span class="law">${l}</span>`).join('')}</div>
+      ${n.note?`<div class="note">${suits(n.note)}</div>`:''}</div>`;
+  }
+  if(trail) h+=`<div class="trail">${trail}</div>`;
+  h+=`<div class="row">${path.length?'<button class="btn" id="back">← Back</button>':''}
+      ${n.r&&'speechSynthesis' in window?'<button class="btn" id="say">🔊 Read aloud</button>':''}
+      <button class="btn gold" id="again">${n.r?'New ruling':'All topics'}</button></div>`;
+  app.innerHTML=h; scrollTo(0,0);
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=n.opts[b.dataset.i]; path.push({id:nid,q:n.q,a:o.t}); show(o.go);});
+  const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{const p=path.pop(); show(p.id);};
+  document.getElementById('again').onclick=home;
+  const sy=document.getElementById('say'); if(sy) sy.onclick=()=>{speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance((n.r+'. '+n.pts.join(' ')+' '+n.laws.join(', ')).replace(/♥/g,' hearts').replace(/♦/g,' diamonds').replace(/♠/g,' spades').replace(/♣/g,' clubs'));
+    u.lang='en-GB'; speechSynthesis.speak(u);};
+}
+function search(text){
+  const words=text.toLowerCase().split(/\s+/).filter(w=>w.length>1);
+  if(!words.length){home();return;}
+  const scored=TOPICS.map(t=>{const hay=(t.title+' '+t.kw+' '+t.laws).toLowerCase();
+     return {t,s:words.reduce((a,w)=>a+(hay.includes(w)?1:0),0)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  app.innerHTML=`<div class="crumb">Results for “${esc(text)}”</div><div class="results">${
+     scored.length?scored.map(x=>tile(x.t)).join(''):'<p>No match. Try a single word, such as <b>revoke</b>, <b>lead</b> or <b>insufficient</b>.</p>'}</div>
+     <div class="row"><button class="btn gold" id="again">All topics</button></div>`;
+  bindTiles(); document.getElementById('again').onclick=home;
+  if(scored.length===1&&!scored[0].t.soon&&voiceJustUsed){voiceJustUsed=false; open(scored[0].t.id);}
+}
+q.addEventListener('input',()=>search(q.value));
+document.getElementById('homeBtn').onclick=home;
+
+// voice: speech-to-text where the browser supports it (best in Chrome on Android)
+let voiceJustUsed=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition, mic=document.getElementById('mic');
+if(!SR){mic.style.display='none';}
+else mic.onclick=()=>{
+  const r=new SR(); r.lang='en-GB'; r.interimResults=false; r.maxAlternatives=1;
+  mic.classList.add('on'); r.start();
+  r.onresult=e=>{const t=e.results[0][0].transcript; q.value=t; voiceJustUsed=true; search(t);};
+  r.onerror=()=>{q.placeholder='Voice not available here. Please type.';};
+  r.onend=()=>mic.classList.remove('on');
+};
+home();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
