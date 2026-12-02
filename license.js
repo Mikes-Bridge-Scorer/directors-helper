@@ -11,8 +11,8 @@ const LICENSE_CONFIG = {
     appName: "Director's Ruling Helper",
     annualCode: '501025',
     lifetimeCode: '502510',
-    annualBuyUrl: 'KOFI_ANNUAL_LINK',      // Ko-fi link for the Annual item
-    lifetimeBuyUrl: 'KOFI_LIFETIME_LINK',  // Ko-fi link for the Lifetime item
+    annualBuyUrl: 'https://ko-fi.com/s/36aaa7d513',      // Ko-fi link for the Annual item
+    lifetimeBuyUrl: 'https://ko-fi.com/s/75aa900abf',  // Ko-fi link for the Lifetime item
     trialDays: 60,              // 2 months
     expiryWarningDays: 7
 };
