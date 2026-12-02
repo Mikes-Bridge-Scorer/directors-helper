@@ -11,52 +11,56 @@
 <style>
 :root{--navy:#0a1628;--navy2:#13233d;--gold:#c8aa5a;--cream:#f0e8d0;--ink:#1d2533;--muted:#5b6475;--bg:#f7f4ec;--card:#fff;--red:#c0392b;--line:#e3dccb}
 *{box-sizing:border-box}
-html{background:var(--bg)}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Lato,Arial,sans-serif;font-size:17px;line-height:1.5}
+html{background:var(--bg);font-size:19px}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Lato,Arial,sans-serif;font-size:1.059rem;line-height:1.5}
 header{background:var(--navy);color:var(--cream);padding:14px 16px 12px;position:sticky;top:0;z-index:5}
 .top{display:flex;align-items:center;gap:10px}
-.top h1{font-family:Georgia,"Playfair Display",serif;font-weight:600;font-size:20px;margin:0;flex:1;color:var(--gold)}
-.top button{background:none;border:1px solid rgba(200,170,90,.5);color:var(--cream);border-radius:8px;padding:6px 10px;font-size:15px}
+.top h1{font-family:Georgia,"Playfair Display",serif;font-weight:600;font-size:20px;line-height:1.2;margin:0;flex:1;color:var(--gold)}
+.top button{background:none;border:1px solid rgba(200,170,90,.5);color:var(--cream);border-radius:8px;padding:6px 10px;font-size:17px}
 .search{display:flex;gap:8px;margin-top:10px}
-.search input{flex:1;font-size:17px;padding:10px 12px;border-radius:10px;border:0;outline:none}
-.mic{width:46px;border-radius:10px;border:0;background:var(--gold);color:var(--navy);font-size:20px}
+.search input{flex:1;min-width:0;font-size:1.059rem;padding:10px 12px;border-radius:10px;border:0;outline:none}
+.mic{flex:none;width:2.4em;border-radius:10px;border:0;background:var(--gold);color:var(--navy);font-size:1.176rem}
 .mic.on{background:var(--red);color:#fff}
 main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
-.proto{background:#fff6d8;border:1px solid #e6d28f;border-radius:10px;padding:10px 12px;font-size:14px;color:#5a4a12;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{background:var(--navy);color:var(--cream);border:0;border-radius:12px;padding:14px 12px;text-align:left;min-height:92px;font-size:16px;font-weight:600;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
-.tile small{color:var(--gold);font-weight:500;font-size:13px}
+.proto{background:#fff6d8;border:1px solid #e6d28f;border-radius:10px;padding:10px 12px;font-size:0.941rem;color:#5a4a12;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7.5em),1fr));gap:10px}
+.tile{overflow-wrap:break-word;hyphens:auto}
+.tile{background:var(--navy);color:var(--cream);border:0;border-radius:12px;padding:14px 12px;text-align:left;min-height:92px;font-size:1.000rem;font-weight:600;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
+.tile small{color:var(--gold);font-weight:500;font-size:0.882rem}
 .tile.soon{background:#3a4458;opacity:.75;cursor:default}
 .tile.soon small{color:#cfd5df}
-.crumb{font-size:14px;color:var(--muted);margin-bottom:6px}
-h2{font-family:Georgia,serif;font-size:22px;margin:0 0 10px;color:var(--navy)}
+.crumb{font-size:0.941rem;color:var(--muted);margin-bottom:6px}
+h2{font-family:Georgia,serif;font-size:1.294rem;margin:0 0 10px;color:var(--navy)}
 .q{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.q p.help{color:var(--muted);font-size:15px;margin:6px 0 0}
+.q p.help{color:var(--muted);font-size:1.000rem;margin:6px 0 0}
 .opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.opt{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px 16px;font-size:17px;text-align:left;cursor:pointer}
+.opt{background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px 16px;font-size:1.059rem;text-align:left;cursor:pointer}
 .suit{color:var(--red)}
 .opt .suit,.tile .suit{color:#ff8a80}
-.opt .sub{display:block;font-size:14px;color:#c9d2e0;margin-top:2px}
+.opt .sub{display:block;font-size:0.941rem;color:#c9d2e0;margin-top:2px}
 .ruling{background:var(--card);border-radius:14px;border-top:5px solid var(--gold);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.ruling h3{margin:0 0 8px;font-size:19px;color:var(--navy)}
+.ruling h3{margin:0 0 8px;font-size:1.118rem;color:var(--navy)}
 .ruling ul{margin:8px 0 0;padding-left:20px}
 .ruling li{margin:6px 0}
 .laws{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
-.law{background:var(--cream);color:var(--navy);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:700}
-.note{margin-top:12px;font-size:14px;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px}
-.trail{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.law{background:var(--cream);color:var(--navy);border-radius:20px;padding:3px 10px;font-size:0.882rem;font-weight:700}
+.note{margin-top:12px;font-size:0.941rem;color:var(--muted);border-left:3px solid var(--gold);padding-left:10px}
+.trail{margin:14px 0 0;font-size:0.941rem;color:var(--muted)}
 .trail div{margin:2px 0}
 .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.btn{flex:1;min-width:130px;background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:10px;padding:11px;font-size:16px;font-weight:600;cursor:pointer}
+.btn{flex:1;min-width:130px;background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:10px;padding:11px;font-size:1.000rem;font-weight:600;cursor:pointer}
 .btn.gold{background:var(--gold);border-color:var(--gold)}
 .results .tile{min-height:auto;margin-bottom:8px;width:100%}
-footer{text-align:center;font-size:13px;color:var(--muted);padding:0 16px 30px}
+footer{text-align:center;font-size:0.882rem;color:var(--muted);padding:0 16px 30px}
+.trail{color:#3d4656}
+.trail b{color:var(--navy)}
+#size{font-weight:700}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Director's Ruling Helper</h1><button id="homeBtn" aria-label="All topics">☰ Topics</button></div>
-  <div class="search"><input id="q" type="search" placeholder="Search: revoke, lead, insufficient…" autocomplete="off"><button class="mic" id="mic" aria-label="Speak a topic">🎤</button></div>
+  <div class="top"><h1>Director's Ruling Helper</h1><button id="size" aria-label="Text size">A+</button><button id="homeBtn" aria-label="All topics">☰ Topics</button></div>
+  <div class="search"><input id="q" type="search" placeholder="Search, e.g. revoke" autocomplete="off"><button class="mic" id="mic" aria-label="Speak a topic">🎤</button></div>
 </header>
 <main id="app"></main>
 <footer>Summaries in our own words, based on the Laws of Duplicate Bridge 2017. Check your local regulations.<br>Bridge at Sea · bridgescorer.com</footer>
@@ -266,6 +270,12 @@ else mic.onclick=()=>{
   r.onerror=()=>{q.placeholder='Voice not available here. Please type.';};
   r.onend=()=>mic.classList.remove('on');
 };
+// text size: A+ cycles normal, large, extra large (remembered on this device)
+const SIZES=[19,22,25], sizeBtn=document.getElementById('size');
+let si=0; try{si=+localStorage.getItem('tdhSize')||0}catch(e){}
+function applySize(){document.documentElement.style.fontSize=SIZES[si]+'px'; sizeBtn.textContent=si===SIZES.length-1?'A−':'A+';}
+sizeBtn.onclick=()=>{si=(si+1)%SIZES.length; try{localStorage.setItem('tdhSize',si)}catch(e){} applySize();};
+applySize();
 home();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
