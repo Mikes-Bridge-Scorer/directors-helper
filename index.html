@@ -55,6 +55,17 @@ footer{text-align:center;font-size:0.882rem;color:var(--muted);padding:0 16px 30
 .trail{color:#3d4656}
 .trail b{color:var(--navy)}
 #size{font-weight:700}
+.licbar{font-size:0.882rem;color:var(--muted);margin:-4px 0 12px;text-align:right}
+.licbar.warn{background:#fff6d8;border:1px solid #e6d28f;color:#5a4a12;border-radius:10px;padding:8px 12px;text-align:left}
+.licbar a,footer a{color:var(--navy);font-weight:700}
+.lock{background:var(--card);border-radius:14px;border-top:5px solid var(--gold);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lock p{margin:8px 0}
+.buy{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.code{display:flex;gap:8px;margin-top:14px}
+.code input{flex:1;min-width:0;font-size:1.3rem;letter-spacing:.2em;padding:10px 12px;border:2px solid var(--navy);border-radius:10px;text-align:center}
+.code button{flex:none;min-width:0}
+.msg{margin-top:10px;font-weight:600}
+.msg.ok{color:#1e7d3a}.msg.bad{color:var(--red)}
 </style>
 </head>
 <body>
@@ -63,7 +74,8 @@ footer{text-align:center;font-size:0.882rem;color:var(--muted);padding:0 16px 30
   <div class="search"><input id="q" type="search" placeholder="Search, e.g. revoke" autocomplete="off"><button class="mic" id="mic" aria-label="Speak a topic">🎤</button></div>
 </header>
 <main id="app"></main>
-<footer>Summaries in our own words, based on the Laws of Duplicate Bridge 2017. Check your local regulations.<br>Bridge at Sea · bridgescorer.com</footer>
+<footer>Summaries in our own words, based on the Laws of Duplicate Bridge 2017. Check your local regulations.<br>Bridge at Sea · bridgescorer.com · <a href="#" id="licLink">Licence</a></footer>
+<script src="license.js"></script>
 
 <script>
 // ---------- CONTENT ----------
@@ -210,18 +222,57 @@ let cur=null, path=[];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const suits=s=>esc(s).replace(/[♥♦]/g,m=>'<span class="suit">'+m+'</span>');
 
+// ---------- LICENCE: 2-month free trial, then Annual £10 or Lifetime £25 (codes in license.js) ----------
+const LM=new LicenseManager();
+const linkOK=u=>/^https?:/.test(u);
+function licBar(){
+  const st=LM.checkLicenseStatus();
+  if(st.status==='trial') return `<div class="licbar${st.warning?' warn':''}">${st.warning?esc(st.message)+' <a href="#" class="goLic">Buy or enter a code</a>':'Free trial: '+st.daysLeft+' days left · <a href="#" class="goLic">Buy</a>'}</div>`;
+  if(st.status==='annual'&&st.warning) return `<div class="licbar warn">Your licence expires in ${st.daysLeft} day${st.daysLeft!==1?'s':''}. <a href="#" class="goLic">Renew</a></div>`;
+  return '';
+}
+function bindLic(){app.querySelectorAll('.goLic').forEach(a=>a.onclick=e=>{e.preventDefault();licence();});}
+function locked(){return LM.checkLicenseStatus().needsCode;}
+function licence(){
+  const st=LM.checkLicenseStatus(), C=LICENSE_CONFIG;
+  let head;
+  if(st.status==='lifetime') head='<h2>Lifetime licence</h2><p>Thank you for your support. The app is yours to keep.</p>';
+  else if(st.status==='annual') head=`<h2>Annual licence</h2><p>Active, with ${st.daysLeft} days remaining.</p>`;
+  else if(st.status==='trial') head=`<h2>Free trial</h2><p>You have ${st.daysLeft} day${st.daysLeft!==1?'s':''} of your 2-month free trial left.</p>`;
+  else if(st.status==='annual_expired') head='<h2>Your annual licence has ended</h2><p>Renew for another year, or choose Lifetime to keep the app for good.</p>';
+  else head='<h2>Your free trial has ended</h2><p>Thank you for trying the Director\'s Ruling Helper. To keep using it, choose a licence below.</p>';
+  const buys=(linkOK(C.annualBuyUrl)?`<a class="btn gold buy" href="${C.annualBuyUrl}" target="_blank" rel="noopener">Annual · £10 a year</a>`:'')+
+             (linkOK(C.lifetimeBuyUrl)?`<a class="btn buy" href="${C.lifetimeBuyUrl}" target="_blank" rel="noopener">Lifetime · £25 once</a>`:'');
+  const showBuy=st.status!=='lifetime';
+  app.innerHTML=`<div class="lock">${head}
+    ${showBuy?`${buys||'<p><i>Purchase links coming soon.</i></p>'}
+    <p style="margin-top:14px">After paying, Ko-fi gives you a 6-digit unlock code. Enter it here:</p>
+    <div class="code"><input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000"><button class="btn gold" id="unlock">Unlock</button></div>
+    <div class="msg" id="msg"></div>`:''}
+  </div>
+  ${locked()?'':'<div class="row"><button class="btn gold" id="again">All topics</button></div>'}`;
+  scrollTo(0,0);
+  const ag=document.getElementById('again'); if(ag) ag.onclick=home;
+  const ub=document.getElementById('unlock');
+  if(ub) ub.onclick=()=>{const r=LM.activateLicense(document.getElementById('code').value), m=document.getElementById('msg');
+    m.textContent=r.message.replace(/🎉 /,''); m.className='msg '+(r.success?'ok':'bad');
+    if(r.success) setTimeout(home,1800);};
+}
+document.getElementById('licLink').onclick=e=>{e.preventDefault();licence();};
+
 function home(){
   cur=null; path=[]; q.value='';
-  app.innerHTML=`<div class="proto"><b>Sample version.</b> Three topics are ready to try; the others are coming. The rulings are being checked.</div>
+  if(locked()){licence();return;}
+  app.innerHTML=licBar()+`<div class="proto"><b>Sample version.</b> Three topics are ready to try; the others are coming. The rulings are being checked.</div>
   <div class="grid">${TOPICS.map(tile).join('')}</div>`;
-  bindTiles(); scrollTo(0,0);
+  bindTiles(); bindLic(); scrollTo(0,0);
 }
 function tile(t){
   return t.soon?`<div class="tile soon">${esc(t.title)}<small>${t.laws} · coming soon</small></div>`
    :`<button class="tile" data-id="${t.id}">${esc(t.title)}<small>${t.laws}</small></button>`;
 }
 function bindTiles(){app.querySelectorAll('button.tile').forEach(b=>b.onclick=()=>open(b.dataset.id));}
-function open(id){cur=TOPICS.find(t=>t.id===id); path=[]; show(cur.start);}
+function open(id){if(locked()){licence();return;} cur=TOPICS.find(t=>t.id===id); path=[]; show(cur.start);}
 function show(nid){
   const n=cur.nodes[nid], trail=path.map(p=>`<div>• ${suits(p.q)} <b>${suits(p.a)}</b></div>`).join('');
   let h=`<div class="crumb">${esc(cur.title)} · ${cur.laws}</div>`;
@@ -248,6 +299,7 @@ function show(nid){
 function search(text){
   const words=text.toLowerCase().split(/\s+/).filter(w=>w.length>1);
   if(!words.length){home();return;}
+  if(locked()){licence();return;}
   const scored=TOPICS.map(t=>{const hay=(t.title+' '+t.kw+' '+t.laws).toLowerCase();
      return {t,s:words.reduce((a,w)=>a+(hay.includes(w)?1:0),0)}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
   app.innerHTML=`<div class="crumb">Results for “${esc(text)}”</div><div class="results">${
