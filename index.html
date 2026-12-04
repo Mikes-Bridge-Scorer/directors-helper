@@ -93,7 +93,7 @@ const GLOSSARY = {
  "penalty card": "A card a defender has shown by mistake, or led or played out of turn. It stays face up on the table until it is played. There are two kinds, major and minor: see Exposed & penalty cards.",
  "major penalty card": "An honour (ace, king, queen, jack or ten) shown by accident, or any card shown on purpose, such as a lead out of turn. It must be played at the first legal chance, and declarer may control partner's next lead.",
  "minor penalty card": "A single small card (nine or lower) shown by accident. The player cannot play another small card of that suit before it, but may play an honour of the suit instead.",
- "adjusted score": "A score the Director gives instead of the table result: the result that would most likely have happened if the irregularity had not.",
+ "adjusted score": "A score the Director gives instead of the table result. Look at all four hands and work out the result that would most likely have happened without the irregularity, then score the board as that.",
  "comparable call": "A replacement call with the same or a similar meaning as the one taken back, or a more precise version of it, so partner learns nothing extra.",
  "lead restrictions": "If the offender's side defends, declarer may be allowed to require or forbid the lead of a particular suit when the offender's partner makes the opening lead.",
  "unauthorised information": "Something a player learns from his partner's irregularity, such as seeing a penalty card. He must not let it guide his own bidding or play."
@@ -176,7 +176,7 @@ const TOPICS_READY = [
      },
      {
       "t": "It is the same player's second revoke in the same suit",
-      "go": "rv_none"
+      "go": "rv_second"
      },
      {
       "t": "The revoke was not playing a card that was face up on the table",
@@ -197,12 +197,27 @@ const TOPICS_READY = [
    "rv_none": {
     "r": "No automatic trick penalty",
     "pts": [
-     "The result stands as played.",
-     "But if the revoke cost the other side anything, give an {adjusted score}: the result as if the revoke had not happened."
+     "Play on to the end of the hand. No tricks are moved automatically.",
+     "Then check the hand: look at all four hands and work out how many tricks the other side would most likely have taken if the revoker had followed suit.",
+     "If they would have taken more tricks than they did, give that result instead: an {adjusted score}.",
+     "If the revoke made no difference, the result stands as played."
     ],
-    "say": "There's no automatic penalty here, but I'll check that you didn't lose out because of the revoke.",
+    "say": "There's no automatic penalty this time. Please play on, and at the end I'll look at the hand to make sure the revoke didn't cost you anything.",
     "laws": [
      "Law 64B",
+     "Law 64C"
+    ]
+   },
+   "rv_second": {
+    "r": "Second revoke in the same suit",
+    "pts": [
+     "The first revoke is penalised in the usual way, with one or two tricks moved. Tap New ruling and answer the questions for the first revoke.",
+     "The second revoke has no automatic trick penalty.",
+     "At the end of the hand, check whether the second revoke cost the other side tricks. If it did, give an {adjusted score}."
+    ],
+    "say": "Your first revoke carries the usual trick penalty. For this second one there's no extra automatic penalty, but I'll check the hand at the end.",
+    "laws": [
+     "Law 64B2",
      "Law 64C"
     ]
    },
@@ -225,7 +240,7 @@ const TOPICS_READY = [
      "Play on to the end of the hand.",
      "Then the revoke trick goes to the other side.",
      "If the revoker's side won any later trick, one more trick goes across as well.",
-     "If that still doesn't make up what the other side lost, give an {adjusted score}."
+     "Finally, check the hand: if the other side would still have done better without the revoke, give an {adjusted score} instead."
     ],
     "say": "Please play on. At the end I'll move the revoke trick to your opponents, and one more if your side wins another trick.",
     "laws": [
@@ -251,7 +266,7 @@ const TOPICS_READY = [
     "pts": [
      "Play on to the end of the hand.",
      "Then one trick goes to the other side. It must be one the revoker's side won from the revoke trick onwards.",
-     "If that still doesn't make up what the other side lost, give an {adjusted score}."
+     "Finally, check the hand: if the other side would still have done better without the revoke, give an {adjusted score} instead."
     ],
     "say": "Please play on. At the end one trick will move to your opponents.",
     "laws": [
