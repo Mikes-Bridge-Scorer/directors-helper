@@ -67,6 +67,7 @@ footer{text-align:center;font-size:0.882rem;color:var(--muted);padding:0 16px 30
 .msg{margin-top:10px;font-weight:600}
 .msg.ok{color:#1e7d3a}.msg.bad{color:var(--red)}
 .ex{background:#eef2f8;border-radius:10px;padding:10px 12px;margin:0 0 12px;color:var(--navy);font-size:0.941rem}
+.short{background:#fbf3df;border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;margin:0 0 10px;color:var(--ink);font-size:0.941rem}
 .say{background:var(--navy);color:var(--cream);border-radius:10px;padding:10px 14px;margin-top:12px;font-style:italic}
 .sayh{font-style:normal;font-weight:700;color:var(--gold);font-size:0.824rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
 .term{background:none;border:0;padding:0;font:inherit;color:var(--navy);text-decoration:underline dotted;text-underline-offset:3px;font-weight:700;cursor:pointer}
@@ -105,6 +106,7 @@ const TOPICS_READY = [
   "laws": "Laws 61–64",
   "kw": "revoke revoked renege failed to follow suit not following suit established",
   "ex": "Hearts are led. West still has a heart, but plays a club.",
+  "short": "Once a revoke is established, one or two tricks move to the other side at the end of the hand, unless one of a few exceptions applies. In every case the Director checks at the end that the other side did not lose out.",
   "start": "rv1",
   "nodes": {
    "rv1": {
@@ -168,28 +170,32 @@ const TOPICS_READY = [
     "opts": [
      {
       "t": "None of these",
+      "sub": "the usual case",
       "go": "rv_won"
      },
      {
       "t": "The revoker's side won no tricks from the revoke trick onwards",
+      "sub": "e.g. West revokes at trick 8, and declarer wins every trick after that",
       "go": "rv_none"
      },
      {
       "t": "It is the same player's second revoke in the same suit",
+      "sub": "e.g. West fails to follow to hearts at trick 3, and again at trick 6",
       "go": "rv_second"
      },
      {
       "t": "The revoke was not playing a card that was face up on the table",
-      "sub": "such as a card in dummy, or a penalty card",
+      "sub": "e.g. dummy still had a heart, but a club was played from dummy; or a penalty card that should have been played",
       "go": "rv_none"
      },
      {
       "t": "Both sides revoked on this board",
+      "sub": "e.g. West revokes in hearts, and later South revokes in spades",
       "go": "rv_none"
      },
      {
       "t": "Nobody noticed until too late",
-      "sub": "after the other side had called on the next board, or after the round ended",
+      "sub": "e.g. it comes to light only after the other side has bid on the next board, or after the round has ended",
       "go": "rv_none"
      }
     ]
@@ -226,10 +232,12 @@ const TOPICS_READY = [
     "opts": [
      {
       "t": "Yes, he won it",
+      "sub": "e.g. West ruffed the heart instead of following, and won the trick",
       "go": "rv_two"
      },
      {
       "t": "No",
+      "sub": "his partner won it, or the other side did",
       "go": "rv_one"
      }
     ]
@@ -282,6 +290,7 @@ const TOPICS_READY = [
   "laws": "Law 54",
   "kw": "opening lead out of turn wrong defender led first lead wrong person led face up",
   "ex": "South is declarer, so West should lead. East leads instead.",
+  "short": "Declarer decides: keep the wrong lead, keep it and become dummy, or have the right defender lead. In that last case the wrong card stays on the table as a penalty card.",
   "start": "ol1",
   "nodes": {
    "ol1": {
@@ -310,7 +319,7 @@ const TOPICS_READY = [
    },
    "ol_seen": {
     "q": "Could declarer have seen any of dummy's cards?",
-    "help": "For example, dummy has started putting the hand down.",
+    "help": "For example, dummy has started putting the hand down, or held it so that declarer could see a card.",
     "opts": [
      {
       "t": "Yes",
@@ -340,14 +349,17 @@ const TOPICS_READY = [
     "opts": [
      {
       "t": "1. Keep the lead",
+      "sub": "dummy goes down, and declarer plays next",
       "go": "ol_acc"
      },
      {
       "t": "2. Keep the lead and become dummy",
+      "sub": "declarer's partner plays the hand instead",
       "go": "ol_dummy"
      },
      {
       "t": "3. Have West lead instead",
+      "sub": "East's card stays on the table as a penalty card",
       "go": "ol_ref"
      }
     ]
@@ -400,6 +412,7 @@ const TOPICS_READY = [
   "laws": "Law 27",
   "kw": "insufficient bid too low bid not high enough underbid bid lower",
   "ex": "North opens 1♥. East bids 1♦, which is too low: it needed to be at least 2♦.",
+  "short": "The next player may accept the low bid. If not, the bidder must change it. If the new call means the same as the old one, the auction carries on normally; if not, his partner must pass for the rest of the auction.",
   "start": "ib1",
   "nodes": {
    "ib1": {
@@ -461,15 +474,17 @@ const TOPICS_READY = [
      },
      {
       "t": "A call with the same or similar meaning",
-      "sub": "a {comparable call}",
+      "sub": "a {comparable call}: a different bid that shows the same kind of hand",
       "go": "ib_comp"
      },
      {
       "t": "Any other bid, or a pass",
+      "sub": "e.g. he changes 1♦ to 2♥, 3NT or Pass",
       "go": "ib_other"
      },
      {
       "t": "A double or redouble",
+      "sub": "e.g. he changes 1♦ to Double",
       "go": "ib_dbl"
      }
     ]
@@ -536,6 +551,7 @@ const TOPICS_READY = [
   "laws": "Laws 53–56",
   "kw": "lead out of turn later wrong hand led from wrong hand declarer led from wrong hand defender led out of turn during the play",
   "ex": "Dummy won the last trick, but declarer leads from his own hand. Or a defender leads when it is his partner's turn.",
+  "short": "The side that did not make the mistake decides: accept the lead, or have it taken back. Declarer's card simply goes back; a defender's card becomes a penalty card.",
   "start": "lt1",
   "nodes": {
    "lt1": {
@@ -589,6 +605,7 @@ const TOPICS_READY = [
      },
      {
       "t": "A defender's",
+      "sub": "e.g. a defender won the last trick, but declarer leads",
       "go": "lt_ddef"
      }
     ]
@@ -650,6 +667,7 @@ const TOPICS_READY = [
     "opts": [
      {
       "t": "Declarer's (or dummy's)",
+      "sub": "e.g. declarer won the last trick, but a defender leads",
       "go": "lt_fdec"
      },
      {
@@ -695,6 +713,7 @@ const TOPICS_READY = [
   "laws": "Laws 48–52",
   "kw": "exposed card penalty card dropped card major minor faced card shown card",
   "ex": "A defender drops a card face up, or holds his cards so that his partner can see one.",
+  "short": "Declarer's cards are never penalty cards. A defender's exposed card stays face up on the table: a small card shown by accident is a minor penalty card; an honour, or any card shown on purpose, is a major penalty card.",
   "start": "pc1",
   "nodes": {
    "pc1": {
@@ -702,6 +721,7 @@ const TOPICS_READY = [
     "opts": [
      {
       "t": "Declarer's",
+      "sub": "e.g. declarer drops a card face up",
       "go": "pc_dec"
      },
      {
@@ -743,10 +763,12 @@ const TOPICS_READY = [
     "opts": [
      {
       "t": "Yes, an honour",
+      "sub": "e.g. a defender drops the ♥Q",
       "go": "pc_major"
      },
      {
       "t": "No, nine or lower",
+      "sub": "e.g. a defender drops the ♣4",
       "go": "pc_minor"
      }
     ]
@@ -857,6 +879,7 @@ function open(id){if(locked()){licence();return;} cur=TOPICS.find(t=>t.id===id);
 function show(nid){
   const n=cur.nodes[nid], trail=path.map(p=>`<div>• ${suits(plain(p.q))} <b>${suits(plain(p.a))}</b></div>`).join('');
   let h=`<div class="crumb">${esc(cur.title)} · ${cur.laws}</div>`;
+  if(nid===cur.start&&cur.short) h+=`<div class="short"><b>In short:</b> ${fmt(cur.short)}</div>`;
   if(cur.ex) h+=`<div class="ex"><b>Example:</b> ${fmt(cur.ex)}</div>`;
   if(n.q){
     h+=`<div class="q"><h2>${fmt(n.q)}</h2>${n.help?`<p class="help">${fmt(n.help)}</p>`:''}
@@ -877,7 +900,7 @@ function show(nid){
   app.querySelectorAll('.term').forEach(b=>b.onclick=e=>{e.stopPropagation(); const g=document.getElementById('gloss'), t=b.dataset.t;
     if(!g.hidden&&g.dataset.t===t){g.hidden=true;return;}
     g.dataset.t=t; g.innerHTML=`<b>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</b>: ${esc(GLOSSARY[t])}`; g.hidden=false;
-    b.closest('.q,.ruling,.ex').after(g); g.scrollIntoView({block:'nearest',behavior:'smooth'});});
+    b.closest('.q,.ruling,.ex,.short').after(g); g.scrollIntoView({block:'nearest',behavior:'smooth'});});
   const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{const p=path.pop(); show(p.id);};
   document.getElementById('again').onclick=home;
   const sy=document.getElementById('say'); if(sy) sy.onclick=()=>{speechSynthesis.cancel();
