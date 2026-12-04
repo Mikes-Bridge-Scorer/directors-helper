@@ -209,9 +209,80 @@ const TOPICS = [
        'Lead restrictions may apply when the offending side defends.'],
        laws:['Law 27B3','Law 23','Law 26'], note:'If the offender changed his call before you arrived, the change stands, unless LHO chooses to accept the insufficient bid. Then rule as above (Law 27C).'}
  }},
- {id:'lot', title:'Lead out of turn during play', laws:'Laws 53, 55', kw:'lead out of turn later wrong hand led from wrong hand declarer led from wrong hand', soon:true},
+ {id:'lot', title:'Lead out of turn during play', laws:'Laws 53–56', kw:'lead out of turn later wrong hand led from wrong hand declarer led from wrong hand defender led out of turn during the play',
+  start:'lt1', nodes:{
+  lt1:{q:'Who led out of turn?',
+       help:'For the opening lead, use the topic "Opening lead out of turn" instead.',
+       opts:[{t:'Declarer',sub:'from his own hand or from dummy',go:'lt_dec'},{t:'A defender',go:'lt_def'}]},
+  lt_dec:{q:'Explain the defenders\' options. Does either defender accept the lead?',
+       help:'Either defender may accept it. If the defender next to play plays a card to it, the lead is accepted.',
+       opts:[{t:'Yes, accepted',go:'lt_dacc'},{t:'No, they want it taken back',go:'lt_dturn'}]},
+  lt_dacc:{r:'Lead accepted: play on', pts:[
+       'The lead stands as if it had been made in turn.',
+       'Play continues from the next player in rotation.'],
+       laws:['Law 55A','Law 53']},
+  lt_dturn:{q:'Whose turn was it to lead?',
+       opts:[{t:'Declarer\'s, but he led from the wrong hand',sub:'e.g. from dummy instead of his own hand',go:'lt_dwrong'},{t:'A defender\'s',go:'lt_ddef'}]},
+  lt_dwrong:{r:'Declarer leads from the right hand', pts:[
+       'Declarer takes the card back and leads from the correct hand.',
+       'The card taken back is not a penalty card: declarer\'s cards never are.'],
+       laws:['Law 55B1','Law 48A'], note:'If declarer could have gained from the irregularity, the Director may adjust the score.'},
+  lt_ddef:{r:'Card goes back; the correct defender leads', pts:[
+       'Declarer returns the card to the hand it came from, with no penalty.',
+       'The defender whose turn it was then leads.'],
+       laws:['Law 55B2','Law 48A'], note:'If declarer could have gained from the irregularity, the Director may adjust the score.'},
+  lt_def:{q:'Explain declarer\'s options. Does declarer accept the lead?',
+       help:'If the next player in rotation plays to the lead, it is accepted.',
+       opts:[{t:'Yes, accepted',go:'lt_facc'},{t:'No',go:'lt_fturn'}]},
+  lt_facc:{r:'Lead accepted: play on', pts:[
+       'The lead stands as if it had been made in turn.',
+       'Play continues from the next player in rotation.'],
+       laws:['Law 56','Law 53']},
+  lt_fturn:{q:'Whose turn was it to lead?',
+       opts:[{t:'Declarer\'s (or dummy\'s)',go:'lt_fdec'},{t:'The other defender\'s',sub:'the offender\'s partner',go:'lt_fpart'}]},
+  lt_fdec:{r:'Major penalty card; declarer leads', pts:[
+       'The card led out of turn becomes a major penalty card, left face up on the table.',
+       'Declarer leads from the correct hand.',
+       'The offender must play the penalty card at his first legal opportunity.',
+       'If his partner wins the lead later while the penalty card is still on the table, declarer gets the lead options of Law 50D2.'],
+       laws:['Law 56','Law 50']},
+  lt_fpart:{r:'Major penalty card; partner leads, with declarer\'s options', pts:[
+       'The card led out of turn becomes a major penalty card, left face up on the table.',
+       'Before the correct defender leads, declarer may choose one of these:',
+       '1. Require him to lead the suit of the penalty card, or',
+       '2. Forbid him to lead that suit for as long as he keeps the lead.',
+       'If declarer chooses 1 or 2, the penalty card goes back to its owner\'s hand.',
+       'If declarer chooses neither, the defender may lead any card, and the penalty card stays on the table.'],
+       laws:['Law 56','Law 50D2']}
+ }},
  {id:'coot', title:'Call out of turn', laws:'Laws 28–32', kw:'call out of turn bid out of turn pass out of turn double out of turn', soon:true},
- {id:'pen', title:'Exposed & penalty cards', laws:'Laws 49–51', kw:'exposed card penalty card dropped card major minor', soon:true},
+ {id:'pen', title:'Exposed & penalty cards', laws:'Laws 48–52', kw:'exposed card penalty card dropped card major minor faced card shown card',
+  start:'pc1', nodes:{
+  pc1:{q:'Whose card was exposed?',
+       opts:[{t:'Declarer\'s',go:'pc_dec'},{t:'A defender\'s',go:'pc_how'}]},
+  pc_dec:{r:'No penalty: declarer\'s cards are never penalty cards', pts:[
+       'Declarer picks the card up and carries on.',
+       'There is no rectification.'],
+       laws:['Law 48A'], note:'If declarer faced his cards with a statement about the rest of the play, treat it as a claim (Law 48B and Laws 68–71).'},
+  pc_how:{q:'How was the card exposed?',
+       help:'A defender\'s card is exposed if it was led or played, or held so that his partner could have seen its face.',
+       opts:[{t:'Played or led on purpose',sub:'e.g. led out of turn, or played and then changed',go:'pc_major'},
+             {t:'By accident',sub:'dropped, or two cards played to one trick',go:'pc_rank'}]},
+  pc_rank:{q:'Is it an honour (ace, king, queen, jack or ten)?',
+       opts:[{t:'Yes, an honour',go:'pc_major'},{t:'No, nine or lower',go:'pc_minor'}]},
+  pc_minor:{r:'Minor penalty card', pts:[
+       'The card stays face up on the table.',
+       'The offender may not play another card below an honour in that suit until he has played the penalty card. He may play an honour instead.',
+       'There are no lead restrictions on his partner.',
+       'Declarer may use what the card shows. For the offender\'s partner it is unauthorised information.'],
+       laws:['Law 50B','Law 50C','Law 50E'], note:'If a defender has two or more penalty cards that he could legally play, declarer chooses which one he must play (Law 51).'},
+  pc_major:{r:'Major penalty card', pts:[
+       'The card stays face up on the table until it is played.',
+       'The offender must play it at his first legal opportunity: leading, following suit, discarding or ruffing.',
+       'When his partner wins the lead, declarer chooses: require that suit, forbid that suit for as long as partner keeps the lead (in either case the card goes back to hand), or let partner lead anything and leave the card on the table.',
+       'Declarer may use what the card shows. For the offender\'s partner it is unauthorised information.'],
+       laws:['Law 50B','Law 50D','Law 50E'], note:'If he has two or more penalty cards that he could legally play, declarer chooses which (Law 51). If he fails to play a penalty card when he must, declarer may accept the play or require the penalty card instead (Law 52).'}
+ }},
  {id:'claim', title:'Claims & concessions', laws:'Laws 68–71', kw:'claim concession claimed conceded contested claim', soon:true},
  {id:'ui', title:'Hesitation & unauthorised information', laws:'Law 16', kw:'hesitation unauthorised information ui break in tempo slow pause huddle', soon:true}
 ];
@@ -263,7 +334,7 @@ document.getElementById('licLink').onclick=e=>{e.preventDefault();licence();};
 function home(){
   cur=null; path=[]; q.value='';
   if(locked()){licence();return;}
-  app.innerHTML=licBar()+`<div class="proto"><b>Sample version.</b> Three topics are ready to try; the others are coming. The rulings are being checked.</div>
+  app.innerHTML=licBar()+`<div class="proto"><b>Sample version.</b> Five topics are ready to try; the others are coming. The rulings are being checked.</div>
   <div class="grid">${TOPICS.map(tile).join('')}</div>`;
   bindTiles(); bindLic(); scrollTo(0,0);
 }
