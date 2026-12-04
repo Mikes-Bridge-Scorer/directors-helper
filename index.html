@@ -66,6 +66,13 @@ footer{text-align:center;font-size:0.882rem;color:var(--muted);padding:0 16px 30
 .code button{flex:none;min-width:0}
 .msg{margin-top:10px;font-weight:600}
 .msg.ok{color:#1e7d3a}.msg.bad{color:var(--red)}
+.ex{background:#eef2f8;border-radius:10px;padding:10px 12px;margin:0 0 12px;color:var(--navy);font-size:0.941rem}
+.say{background:var(--navy);color:var(--cream);border-radius:10px;padding:10px 14px;margin-top:12px;font-style:italic}
+.sayh{font-style:normal;font-weight:700;color:var(--gold);font-size:0.824rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.term{background:none;border:0;padding:0;font:inherit;color:var(--navy);text-decoration:underline dotted;text-underline-offset:3px;font-weight:700;cursor:pointer}
+.say .term{color:var(--gold)}
+.gloss{background:#fff6d8;border:1px solid #e6d28f;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:0.941rem;color:#3d3510}
+.ruling .laws{margin-top:14px}
 </style>
 </head>
 <body>
@@ -81,208 +88,693 @@ footer{text-align:center;font-size:0.882rem;color:var(--muted);padding:0 16px 30
 // ---------- CONTENT ----------
 // Each topic: id, title, laws, keywords, start node. Nodes are questions {q, help, opts:[{t, sub, go}]}
 // or rulings {r: title, pts:[...], laws:[...], note}.
+const GLOSSARY = {
+ "established": "A revoke is established once the revoker or his partner has played to the next trick, or anyone on that side has claimed or conceded. After that it can no longer be put right (except on trick 12).",
+ "penalty card": "A card a defender has shown by mistake, or led or played out of turn. It stays face up on the table until it is played. There are two kinds, major and minor: see Exposed & penalty cards.",
+ "major penalty card": "An honour (ace, king, queen, jack or ten) shown by accident, or any card shown on purpose, such as a lead out of turn. It must be played at the first legal chance, and declarer may control partner's next lead.",
+ "minor penalty card": "A single small card (nine or lower) shown by accident. The player cannot play another small card of that suit before it, but may play an honour of the suit instead.",
+ "adjusted score": "A score the Director gives instead of the table result: the result that would most likely have happened if the irregularity had not.",
+ "comparable call": "A replacement call with the same or a similar meaning as the one taken back, or a more precise version of it, so partner learns nothing extra.",
+ "lead restrictions": "If the offender's side defends, declarer may be allowed to require or forbid the lead of a particular suit when the offender's partner makes the opening lead.",
+ "unauthorised information": "Something a player learns from his partner's irregularity, such as seeing a penalty card. He must not let it guide his own bidding or play."
+};
+const TOPICS_READY = [
+ {
+  "id": "revoke",
+  "title": "Revoke",
+  "laws": "Laws 61–64",
+  "kw": "revoke revoked renege failed to follow suit not following suit established",
+  "ex": "Hearts are led. West still has a heart, but plays a club.",
+  "start": "rv1",
+  "nodes": {
+   "rv1": {
+    "q": "Has the revoke been {established}?",
+    "help": "It is established once the revoker or his partner has played to the next trick, or anyone on that side has claimed or conceded.",
+    "opts": [
+     {
+      "t": "No, not yet",
+      "go": "rv_fix"
+     },
+     {
+      "t": "Yes, it is established",
+      "go": "rv12"
+     }
+    ]
+   },
+   "rv_fix": {
+    "r": "Put it right now",
+    "pts": [
+     "The revoker takes his card back and plays a correct card instead.",
+     "If the revoker is a defender, the card he took back stays face up on the table as a {major penalty card}.",
+     "If it was declarer or dummy, the card simply goes back, with no penalty.",
+     "Anyone on the other side who played after the revoke may take their card back and play a different one.",
+     "No tricks change hands."
+    ],
+    "say": "The revoke isn't established yet, so we can put it right. Please follow suit.",
+    "laws": [
+     "Law 62",
+     "Law 50"
+    ]
+   },
+   "rv12": {
+    "q": "Was it on trick 12, the second-last trick?",
+    "opts": [
+     {
+      "t": "Yes, trick 12",
+      "go": "rv_t12"
+     },
+     {
+      "t": "No, an earlier trick",
+      "go": "rv_excl"
+     }
+    ]
+   },
+   "rv_t12": {
+    "r": "Trick 12: put it right, no trick penalty",
+    "pts": [
+     "A revoke on trick 12 is always corrected, even though it is established.",
+     "No tricks change hands.",
+     "If a defender revoked before his partner had played to trick 12, the partner must not choose a play that seeing the revoke card might have suggested."
+    ],
+    "say": "A revoke on trick 12 is always put right, with no trick penalty.",
+    "laws": [
+     "Law 62D",
+     "Law 64B7"
+    ]
+   },
+   "rv_excl": {
+    "q": "Do any of these apply?",
+    "help": "If one does, there is no automatic trick penalty.",
+    "opts": [
+     {
+      "t": "None of these",
+      "go": "rv_won"
+     },
+     {
+      "t": "The revoker's side won no tricks from the revoke trick onwards",
+      "go": "rv_none"
+     },
+     {
+      "t": "It is the same player's second revoke in the same suit",
+      "go": "rv_none"
+     },
+     {
+      "t": "The revoke was not playing a card that was face up on the table",
+      "sub": "such as a card in dummy, or a penalty card",
+      "go": "rv_none"
+     },
+     {
+      "t": "Both sides revoked on this board",
+      "go": "rv_none"
+     },
+     {
+      "t": "Nobody noticed until too late",
+      "sub": "after the other side had called on the next board, or after the round ended",
+      "go": "rv_none"
+     }
+    ]
+   },
+   "rv_none": {
+    "r": "No automatic trick penalty",
+    "pts": [
+     "The result stands as played.",
+     "But if the revoke cost the other side anything, give an {adjusted score}: the result as if the revoke had not happened."
+    ],
+    "say": "There's no automatic penalty here, but I'll check that you didn't lose out because of the revoke.",
+    "laws": [
+     "Law 64B",
+     "Law 64C"
+    ]
+   },
+   "rv_won": {
+    "q": "Did the revoker himself win the revoke trick?",
+    "opts": [
+     {
+      "t": "Yes, he won it",
+      "go": "rv_two"
+     },
+     {
+      "t": "No",
+      "go": "rv_one"
+     }
+    ]
+   },
+   "rv_two": {
+    "r": "The revoke trick, and maybe one more, go across",
+    "pts": [
+     "Play on to the end of the hand.",
+     "Then the revoke trick goes to the other side.",
+     "If the revoker's side won any later trick, one more trick goes across as well.",
+     "If that still doesn't make up what the other side lost, give an {adjusted score}."
+    ],
+    "say": "Please play on. At the end I'll move the revoke trick to your opponents, and one more if your side wins another trick.",
+    "laws": [
+     "Law 64A1",
+     "Law 64C"
+    ]
+   },
+   "rv_one": {
+    "q": "Did the revoker's side win the revoke trick, or any trick after it?",
+    "opts": [
+     {
+      "t": "Yes",
+      "go": "rv_1t"
+     },
+     {
+      "t": "No",
+      "go": "rv_none"
+     }
+    ]
+   },
+   "rv_1t": {
+    "r": "One trick goes across",
+    "pts": [
+     "Play on to the end of the hand.",
+     "Then one trick goes to the other side. It must be one the revoker's side won from the revoke trick onwards.",
+     "If that still doesn't make up what the other side lost, give an {adjusted score}."
+    ],
+    "say": "Please play on. At the end one trick will move to your opponents.",
+    "laws": [
+     "Law 64A2",
+     "Law 64C"
+    ]
+   }
+  }
+ },
+ {
+  "id": "olot",
+  "title": "Opening lead out of turn",
+  "laws": "Law 54",
+  "kw": "opening lead out of turn wrong defender led first lead wrong person led face up",
+  "ex": "South is declarer, so West should lead. East leads instead.",
+  "start": "ol1",
+  "nodes": {
+   "ol1": {
+    "q": "Is East's card face up or face down?",
+    "opts": [
+     {
+      "t": "Face down",
+      "go": "ol_down"
+     },
+     {
+      "t": "Face up",
+      "go": "ol_seen"
+     }
+    ]
+   },
+   "ol_down": {
+    "r": "Face down: no harm done",
+    "pts": [
+     "East picks his card back up. There is no penalty.",
+     "West makes the opening lead."
+    ],
+    "say": "No harm done. East, please pick your card up. West, it's your lead.",
+    "laws": [
+     "Law 41A"
+    ]
+   },
+   "ol_seen": {
+    "q": "Could declarer have seen any of dummy's cards?",
+    "help": "For example, dummy has started putting the hand down.",
+    "opts": [
+     {
+      "t": "Yes",
+      "go": "ol_must"
+     },
+     {
+      "t": "No",
+      "go": "ol_opts"
+     }
+    ]
+   },
+   "ol_must": {
+    "r": "Declarer must keep the lead",
+    "pts": [
+     "Once declarer could have seen dummy, the lead stands.",
+     "Dummy goes down, and declarer plays next, from his own hand."
+    ],
+    "say": "The lead stands. Dummy, please put your cards down. Declarer, you play next, from your own hand.",
+    "laws": [
+     "Law 54C",
+     "Law 54B"
+    ]
+   },
+   "ol_opts": {
+    "q": "Tell declarer his three choices. Which does he choose?",
+    "help": "1. Keep the lead.  2. Keep the lead and become dummy.  3. Have West lead instead.",
+    "opts": [
+     {
+      "t": "1. Keep the lead",
+      "go": "ol_acc"
+     },
+     {
+      "t": "2. Keep the lead and become dummy",
+      "go": "ol_dummy"
+     },
+     {
+      "t": "3. Have West lead instead",
+      "go": "ol_ref"
+     }
+    ]
+   },
+   "ol_acc": {
+    "r": "Lead kept: dummy goes down",
+    "pts": [
+     "Dummy puts the hand down.",
+     "Declarer plays next, from his own hand.",
+     "If declarer plays from dummy by mistake, that card counts as played."
+    ],
+    "say": "Dummy, please put your cards down. Declarer, you play next, from your own hand.",
+    "laws": [
+     "Law 54B",
+     "Law 53"
+    ]
+   },
+   "ol_dummy": {
+    "r": "Declarer becomes dummy",
+    "pts": [
+     "Declarer puts his whole hand face up on the table. He is now dummy.",
+     "His partner (North) becomes declarer and plays the hand.",
+     "If declarer starts to put his hand down and shows a card, he must put the whole hand down."
+    ],
+    "say": "South, please put your hand down as dummy. North, you're now playing the hand.",
+    "laws": [
+     "Law 54A"
+    ]
+   },
+   "ol_ref": {
+    "r": "West leads; East's card is a penalty card",
+    "pts": [
+     "East's card stays face up on the table. It is now a {major penalty card}.",
+     "Before West leads, declarer chooses one of three things: tell West to lead that suit; tell West not to lead that suit (for as long as West keeps the lead); or say nothing.",
+     "If declarer tells West to lead the suit, or not to lead it, East picks his card back up.",
+     "If declarer says nothing, West may lead anything, and East's card stays on the table. East must play it at his first legal chance."
+    ],
+    "say": "East's card stays on the table. Declarer, before West leads, you may tell West to lead that suit or not to lead it, or leave it to West.",
+    "laws": [
+     "Law 54D",
+     "Law 56",
+     "Law 50D"
+    ]
+   }
+  }
+ },
+ {
+  "id": "insuff",
+  "title": "Insufficient bid",
+  "laws": "Law 27",
+  "kw": "insufficient bid too low bid not high enough underbid bid lower",
+  "ex": "North opens 1♥. East bids 1♦, which is too low: it needed to be at least 2♦.",
+  "start": "ib1",
+  "nodes": {
+   "ib1": {
+    "q": "Has South (the next player) already made a call?",
+    "opts": [
+     {
+      "t": "Yes, South has called",
+      "go": "ib_acc"
+     },
+     {
+      "t": "No",
+      "go": "ib_ask"
+     }
+    ]
+   },
+   "ib_acc": {
+    "r": "1♦ stands",
+    "pts": [
+     "By calling, South has accepted East's 1♦ as if it were a proper bid.",
+     "The auction carries on. There is no penalty."
+    ],
+    "say": "South has called, so 1♦ stands. Please carry on.",
+    "laws": [
+     "Law 27A1"
+    ]
+   },
+   "ib_ask": {
+    "q": "Ask South: do you want to accept the 1♦ bid?",
+    "opts": [
+     {
+      "t": "Yes, South accepts",
+      "go": "ib_acc2"
+     },
+     {
+      "t": "No",
+      "go": "ib_sub"
+     }
+    ]
+   },
+   "ib_acc2": {
+    "r": "Accepted: carry on",
+    "pts": [
+     "1♦ stands as if it were a proper bid.",
+     "South makes his call, and the auction carries on. There is no penalty."
+    ],
+    "say": "South accepts 1♦. South, it's your call.",
+    "laws": [
+     "Law 27A1"
+    ]
+   },
+   "ib_sub": {
+    "q": "East must change his bid. What does he change it to?",
+    "help": "It can help to take East away from the table and ask what his 1♦ meant and what he would like to bid instead, so that West does not hear.",
+    "opts": [
+     {
+      "t": "The same suit, as low as he can",
+      "sub": "e.g. 2♦, with the same meaning as his 1♦",
+      "go": "ib_same"
+     },
+     {
+      "t": "A call with the same or similar meaning",
+      "sub": "a {comparable call}",
+      "go": "ib_comp"
+     },
+     {
+      "t": "Any other bid, or a pass",
+      "go": "ib_other"
+     },
+     {
+      "t": "A double or redouble",
+      "go": "ib_dbl"
+     }
+    ]
+   },
+   "ib_same": {
+    "r": "No penalty: carry on",
+    "pts": [
+     "The auction carries on normally.",
+     "There are no {lead restrictions} later.",
+     "At the end of the hand: if the 1♦ helped East's side and the other side lost out, give an {adjusted score}."
+    ],
+    "say": "2♦ is fine. Please carry on. I may look at the result at the end of the hand.",
+    "laws": [
+     "Law 27B1(a)",
+     "Law 27D"
+    ]
+   },
+   "ib_comp": {
+    "r": "No penalty: carry on",
+    "pts": [
+     "The new call means much the same as 1♦, so the auction carries on normally.",
+     "At the end of the hand: if the 1♦ helped East's side and the other side lost out, give an {adjusted score}."
+    ],
+    "say": "That's fine. Please carry on. I may look at the result at the end of the hand.",
+    "laws": [
+     "Law 27B1(b)",
+     "Law 23A",
+     "Law 27D"
+    ]
+   },
+   "ib_other": {
+    "r": "West must pass for the rest of the auction",
+    "pts": [
+     "West (East's partner) must pass every time it is his turn, until the auction ends.",
+     "If East's side ends up defending, declarer may have {lead restrictions}."
+    ],
+    "say": "West, you must pass at every turn for the rest of this auction.",
+    "laws": [
+     "Law 27B2",
+     "Law 23",
+     "Law 26"
+    ]
+   },
+   "ib_dbl": {
+    "r": "A double isn't allowed: it counts as a pass",
+    "pts": [
+     "A double or redouble cannot replace an insufficient bid. It is cancelled, and East is treated as having passed.",
+     "West must pass every time it is his turn, until the auction ends.",
+     "If East's side ends up defending, declarer may have {lead restrictions}."
+    ],
+    "say": "A double can't replace 1♦, so it counts as a pass. West, you must pass for the rest of this auction.",
+    "laws": [
+     "Law 27B3",
+     "Law 23",
+     "Law 26"
+    ],
+    "note": "If East changed his bid before you arrived, the change stands, unless South chooses to accept 1♦. Then rule as above (Law 27C)."
+   }
+  }
+ },
+ {
+  "id": "lot",
+  "title": "Lead out of turn during play",
+  "laws": "Laws 53–56",
+  "kw": "lead out of turn later wrong hand led from wrong hand declarer led from wrong hand defender led out of turn during the play",
+  "ex": "Dummy won the last trick, but declarer leads from his own hand. Or a defender leads when it is his partner's turn.",
+  "start": "lt1",
+  "nodes": {
+   "lt1": {
+    "q": "Who led out of turn?",
+    "help": "For the very first lead of the hand, use \"Opening lead out of turn\" instead.",
+    "opts": [
+     {
+      "t": "Declarer",
+      "sub": "from his own hand or from dummy",
+      "go": "lt_dec"
+     },
+     {
+      "t": "A defender",
+      "go": "lt_def"
+     }
+    ]
+   },
+   "lt_dec": {
+    "q": "Ask the defenders: do you want to accept the lead?",
+    "help": "Either defender may accept it. If the next defender has already played a card to it, it is accepted.",
+    "opts": [
+     {
+      "t": "Yes, they accept it",
+      "go": "lt_dacc"
+     },
+     {
+      "t": "No, they want it taken back",
+      "go": "lt_dturn"
+     }
+    ]
+   },
+   "lt_dacc": {
+    "r": "The lead stands: carry on",
+    "pts": [
+     "The lead counts as if it had been made in turn.",
+     "The next player plays to it, and play carries on."
+    ],
+    "say": "The lead stands. Please carry on.",
+    "laws": [
+     "Law 55A",
+     "Law 53"
+    ]
+   },
+   "lt_dturn": {
+    "q": "Whose turn was it to lead?",
+    "opts": [
+     {
+      "t": "Declarer's, but from the other hand",
+      "sub": "e.g. he led from his hand when dummy had won the last trick",
+      "go": "lt_dwrong"
+     },
+     {
+      "t": "A defender's",
+      "go": "lt_ddef"
+     }
+    ]
+   },
+   "lt_dwrong": {
+    "r": "Declarer leads from the right hand",
+    "pts": [
+     "Declarer takes his card back and leads from the correct hand.",
+     "There is no penalty card: declarer's cards never become penalty cards."
+    ],
+    "say": "Declarer, please take that card back and lead from the right hand.",
+    "laws": [
+     "Law 55B1",
+     "Law 48A"
+    ],
+    "note": "If declarer could have gained from the mistake, you may adjust the score."
+   },
+   "lt_ddef": {
+    "r": "Card goes back; the right defender leads",
+    "pts": [
+     "Declarer takes his card back. There is no penalty.",
+     "The defender whose turn it was then leads."
+    ],
+    "say": "Declarer, please take that card back. It's the defence's lead.",
+    "laws": [
+     "Law 55B2",
+     "Law 48A"
+    ],
+    "note": "If declarer could have gained from the mistake, you may adjust the score."
+   },
+   "lt_def": {
+    "q": "Ask declarer: do you want to accept the lead?",
+    "help": "If the next player has already played a card to it, it is accepted.",
+    "opts": [
+     {
+      "t": "Yes, declarer accepts it",
+      "go": "lt_facc"
+     },
+     {
+      "t": "No",
+      "go": "lt_fturn"
+     }
+    ]
+   },
+   "lt_facc": {
+    "r": "The lead stands: carry on",
+    "pts": [
+     "The lead counts as if it had been made in turn.",
+     "The next player plays to it, and play carries on."
+    ],
+    "say": "The lead stands. Please carry on.",
+    "laws": [
+     "Law 53",
+     "Law 56"
+    ]
+   },
+   "lt_fturn": {
+    "q": "Whose turn was it to lead?",
+    "opts": [
+     {
+      "t": "Declarer's (or dummy's)",
+      "go": "lt_fdec"
+     },
+     {
+      "t": "The other defender's",
+      "sub": "the partner of the player who led",
+      "go": "lt_fpart"
+     }
+    ]
+   },
+   "lt_fdec": {
+    "r": "Declarer leads; the card is a penalty card",
+    "pts": [
+     "The defender's card stays face up on the table as a {major penalty card}.",
+     "Declarer leads from the correct hand.",
+     "The defender must play that card at his first legal chance.",
+     "If his partner gets the lead while the card is still on the table, declarer may tell the partner to lead that suit, or not to lead it."
+    ],
+    "say": "Your card stays on the table as a penalty card. Declarer, it's your lead.",
+    "laws": [
+     "Law 56",
+     "Law 50"
+    ]
+   },
+   "lt_fpart": {
+    "r": "Partner leads; the card is a penalty card",
+    "pts": [
+     "The card led out of turn stays face up on the table as a {major penalty card}.",
+     "Before the partner leads, declarer chooses one of three things: tell him to lead that suit; tell him not to lead that suit (for as long as he keeps the lead); or say nothing.",
+     "If declarer tells him to lead the suit, or not to lead it, the card goes back into its owner's hand.",
+     "If declarer says nothing, the partner may lead anything, and the card stays on the table."
+    ],
+    "say": "That card stays on the table. Declarer, before the lead you may ask for that suit, ban it, or leave the choice to them.",
+    "laws": [
+     "Law 56",
+     "Law 50D2"
+    ]
+   }
+  }
+ },
+ {
+  "id": "pen",
+  "title": "Exposed & penalty cards",
+  "laws": "Laws 48–52",
+  "kw": "exposed card penalty card dropped card major minor faced card shown card",
+  "ex": "A defender drops a card face up, or holds his cards so that his partner can see one.",
+  "start": "pc1",
+  "nodes": {
+   "pc1": {
+    "q": "Whose card was it?",
+    "opts": [
+     {
+      "t": "Declarer's",
+      "go": "pc_dec"
+     },
+     {
+      "t": "A defender's",
+      "go": "pc_how"
+     }
+    ]
+   },
+   "pc_dec": {
+    "r": "No penalty for declarer",
+    "pts": [
+     "Declarer simply picks the card up and carries on.",
+     "Declarer's cards never become penalty cards."
+    ],
+    "say": "No penalty, declarer. Please pick it up and carry on.",
+    "laws": [
+     "Law 48A"
+    ],
+    "note": "If declarer put his cards down and said how he would play the rest, that is a claim: use \"Claims & concessions\"."
+   },
+   "pc_how": {
+    "q": "How was the card shown?",
+    "help": "A defender's card counts as exposed if it was led or played, or held so that his partner could have seen what it was.",
+    "opts": [
+     {
+      "t": "On purpose",
+      "sub": "e.g. led out of turn, or played and then changed",
+      "go": "pc_major"
+     },
+     {
+      "t": "By accident",
+      "sub": "dropped, or two cards played to one trick",
+      "go": "pc_rank"
+     }
+    ]
+   },
+   "pc_rank": {
+    "q": "Is it an honour: ace, king, queen, jack or ten?",
+    "opts": [
+     {
+      "t": "Yes, an honour",
+      "go": "pc_major"
+     },
+     {
+      "t": "No, nine or lower",
+      "go": "pc_minor"
+     }
+    ]
+   },
+   "pc_minor": {
+    "r": "Minor penalty card",
+    "pts": [
+     "The card stays face up on the table.",
+     "He may not play another small card (nine or lower) of that suit before he has played this one. He may play an honour of the suit instead.",
+     "There are no restrictions on his partner's leads.",
+     "His partner must not let the card guide his play: that would be using {unauthorised information}. Declarer may use it freely."
+    ],
+    "say": "That card stays on the table as a minor penalty card. You can't play another small card of that suit before it.",
+    "laws": [
+     "Law 50B",
+     "Law 50C",
+     "Law 50E"
+    ],
+    "note": "If he has two or more penalty cards that he could play legally, declarer chooses which one (Law 51)."
+   },
+   "pc_major": {
+    "r": "Major penalty card",
+    "pts": [
+     "The card stays face up on the table until it is played.",
+     "He must play it at his first legal chance: when leading, following suit, discarding or ruffing.",
+     "When his partner next has the lead, declarer chooses one of three things: tell the partner to lead that suit; tell him not to lead it (for as long as he keeps the lead); or say nothing. If declarer asks for the suit or bans it, the card goes back into its owner's hand.",
+     "His partner must not let the card guide his play ({unauthorised information}). Declarer may use it freely."
+    ],
+    "say": "That card stays on the table as a major penalty card. You must play it at your first legal chance.",
+    "laws": [
+     "Law 50B",
+     "Law 50D",
+     "Law 50E"
+    ],
+    "note": "If he has two or more penalty cards that he could play legally, declarer chooses which (Law 51). If he does not play a penalty card when he must, declarer may accept the card he played, or make him play the penalty card instead (Law 52)."
+   }
+  }
+ }
+];
 const TOPICS = [
- {id:'revoke', title:'Revoke', laws:'Laws 61–64', kw:'revoke revoked renege failed to follow suit not following suit established',
-  start:'rv1', nodes:{
-  rv1:{q:'Has the revoke been established?',
-       help:'It becomes established once the offender or his partner leads or plays to the next trick (or names or designates a card to be played), or makes or agrees a claim or concession.',
-       opts:[{t:'No, not yet established',go:'rv_fix'},{t:'Yes, it is established',go:'rv12'}]},
-  rv_fix:{r:'Correct the revoke now', pts:[
-       'The offender must withdraw the card and play a legal card instead.',
-       'If the offender is a defender, the withdrawn card becomes a major penalty card.',
-       'If it was declarer or dummy, the card simply goes back, with no penalty.',
-       'Each non-offender who played after the revoke may take back his card and play another, without penalty.',
-       'There is no trick transfer for a corrected revoke.'],
-       laws:['Law 62','Law 50'], note:'Read Law 62C carefully if the offender\'s partner has also played after the revoke.'},
-  rv12:{q:'Was the revoke made on trick 12?',
-       opts:[{t:'Yes, trick 12',go:'rv_t12'},{t:'No, an earlier trick',go:'rv_excl'}]},
-  rv_t12:{r:'Trick 12: correct it, no trick transfer', pts:[
-       'A revoke on the 12th trick must be corrected, even though it is established.',
-       'No tricks are transferred.',
-       'If a defender revoked before his partner played to trick 12, and the partner holds cards in two suits, the partner may not choose a play that could have been suggested by seeing the revoke card.'],
-       laws:['Law 62D','Law 64B7']},
-  rv_excl:{q:'Does any of these apply?',
-       help:'If so, there is no automatic trick transfer.',
-       opts:[{t:'None of these',go:'rv_won'},
-             {t:'The offending side won no trick from the revoke trick onwards',go:'rv_none'},
-             {t:'It is the same player\'s second revoke in the same suit',go:'rv_none'},
-             {t:'The revoke was failing to play a card faced on the table',sub:'including a card in dummy, or a penalty card',go:'rv_none'},
-             {t:'Both sides revoked on this board',go:'rv_none'},
-             {t:'Attention was drawn too late',sub:'after a non-offender called on the next board, or after the round ended',go:'rv_none'}]},
-  rv_none:{r:'No automatic trick transfer', pts:[
-       'The result stands as played, with no trick transfer.',
-       'But check equity: if the non-offending side has lost out because of the revoke, award an adjusted score as if the revoke had not happened.'],
-       laws:['Law 64B','Law 64C']},
-  rv_won:{q:'Did the revoking player win the revoke trick?',
-       opts:[{t:'Yes, the revoker won it',go:'rv_two'},{t:'No',go:'rv_one'}]},
-  rv_two:{r:'Transfer the revoke trick, plus one more if won', pts:[
-       'At the end of play, the revoke trick goes to the non-offending side.',
-       'One more trick is transferred if the offending side won any later trick.',
-       'Only tricks the offending side won from the revoke trick onwards can be transferred.',
-       'Equity: if this does not fully make up the non-offenders\' loss, adjust the score.'],
-       laws:['Law 64A1','Law 64C']},
-  rv_one:{q:'Did the offending side win the revoke trick or any later trick?',
-       opts:[{t:'Yes',go:'rv_1t'},{t:'No',go:'rv_none'}]},
-  rv_1t:{r:'Transfer one trick', pts:[
-       'At the end of play, one trick is transferred to the non-offending side.',
-       'Only a trick the offending side won from the revoke trick onwards can be transferred.',
-       'Equity: if this does not fully make up the non-offenders\' loss, adjust the score.'],
-       laws:['Law 64A2','Law 64C']}
- }},
-
- {id:'olot', title:'Opening lead out of turn', laws:'Law 54', kw:'opening lead out of turn wrong defender led first lead wrong person led face up',
-  start:'ol1', nodes:{
-  ol1:{q:'Was the lead made face up or face down?',
-       opts:[{t:'Face down',go:'ol_down'},{t:'Face up',go:'ol_seen'}]},
-  ol_down:{r:'Face-down lead out of turn', pts:[
-       'The card goes back to the defender\'s hand, with no rectification.',
-       'The correct defender then makes the opening lead.'],
-       laws:['Law 41A']},
-  ol_seen:{q:'Could declarer have seen any of dummy\'s cards?',
-       help:'For example, dummy has started to put the cards down.',
-       opts:[{t:'Yes',go:'ol_must'},{t:'No',go:'ol_opts'}]},
-  ol_must:{r:'Declarer must accept the lead', pts:[
-       'Once declarer could have seen dummy\'s cards, the lead out of turn is accepted.',
-       'Dummy is put down, and declarer plays the second card to the trick, from his own hand.'],
-       laws:['Law 54C','Law 54B']},
-  ol_opts:{q:'Explain declarer\'s options, then ask: what does declarer choose?',
-       help:'Declarer may accept the lead, accept it and become dummy, or ask the correct defender to lead.',
-       opts:[{t:'Accept the lead and play the hand',go:'ol_acc'},
-             {t:'Spread his hand and become dummy',go:'ol_dummy'},
-             {t:'Have the correct defender lead',go:'ol_ref'}]},
-  ol_acc:{r:'Lead accepted', pts:[
-       'Dummy is put down.',
-       'Declarer plays the second card to the trick, from his own hand.',
-       'If declarer plays the second card from dummy by mistake, that card stays played (unless it has to be changed to correct a revoke).'],
-       laws:['Law 54B','Law 53']},
-  ol_dummy:{r:'Declarer becomes dummy', pts:[
-       'Declarer puts his hand down, and his partner becomes declarer.',
-       'If declarer starts to spread his hand and exposes a card, he must spread the whole hand.',
-       'The new declarer plays to the trick from his own hand, which is fourth to play.'],
-       laws:['Law 54A']},
-  ol_ref:{r:'Correct defender leads; penalty card', pts:[
-       'The card led out of turn becomes a major penalty card, left face up on the table.',
-       'Before the correct defender leads, declarer may choose one of these:',
-       '1. Require him to lead the suit of the penalty card, or',
-       '2. Forbid him to lead that suit for as long as he keeps the lead.',
-       'If declarer chooses 1 or 2, the penalty card goes back to its owner\'s hand.',
-       'If declarer chooses neither, the defender may lead any card, and the penalty card stays on the table.'],
-       laws:['Law 54D','Law 56','Law 50D']}
- }},
-
- {id:'insuff', title:'Insufficient bid', laws:'Law 27', kw:'insufficient bid too low bid not high enough underbid bid lower',
-  start:'ib1', nodes:{
-  ib1:{q:'Has the offender\'s left-hand opponent (LHO) already called?',
-       opts:[{t:'Yes, LHO has called',go:'ib_acc'},{t:'No',go:'ib_ask'}]},
-  ib_acc:{r:'The insufficient bid is accepted', pts:[
-       'Once LHO calls, the insufficient bid counts as legal.',
-       'The auction carries on with no rectification.'],
-       laws:['Law 27A1']},
-  ib_ask:{q:'Offer LHO the option to accept the insufficient bid. Does LHO accept?',
-       opts:[{t:'Yes, LHO accepts',go:'ib_acc2'},{t:'No',go:'ib_sub'}]},
-  ib_acc2:{r:'Accepted: the auction continues', pts:[
-       'The insufficient bid is treated as legal.',
-       'LHO makes his call and the auction carries on, with no rectification.'],
-       laws:['Law 27A1']},
-  ib_sub:{q:'The offender must make a legal call instead. Which applies to the call he chooses?',
-       help:'You may take the offender away from the table to find out what his insufficient bid meant, and what his intended replacement would mean.',
-       opts:[{t:'The lowest sufficient bid in the same denomination(s)',sub:'e.g. 1♥ replaced by 2♥ with the same meaning',go:'ib_same'},
-             {t:'A comparable call',sub:'same or similar meaning, or a more precise version of it',go:'ib_comp'},
-             {t:'Any other bid, or a pass',go:'ib_other'},
-             {t:'A double or redouble',go:'ib_dbl'}]},
-  ib_same:{r:'No further rectification', pts:[
-       'The auction carries on normally.',
-       'There are no lead restrictions.',
-       'At the end of play: if you judge that the result could well have been different without the help the insufficient bid gave, and the non-offending side was damaged, award an adjusted score.'],
-       laws:['Law 27B1(a)','Law 27D']},
-  ib_comp:{r:'Comparable call: no further rectification', pts:[
-       'The auction carries on normally.',
-       'At the end of play: if you judge that the result could well have been different without the help the insufficient bid gave, and the non-offending side was damaged, award an adjusted score.'],
-       laws:['Law 27B1(b)','Law 23A','Law 27D']},
-  ib_other:{r:'Partner must pass throughout', pts:[
-       'The offender\'s partner must pass every time it is his turn to call, for the rest of the auction.',
-       'Lead restrictions may apply when the offending side defends.'],
-       laws:['Law 27B2','Law 23','Law 26']},
-  ib_dbl:{r:'Double or redouble not allowed', pts:[
-       'A double or redouble cannot replace an insufficient bid: it is cancelled and a pass is substituted.',
-       'The offender\'s partner must pass every time it is his turn to call, for the rest of the auction.',
-       'Lead restrictions may apply when the offending side defends.'],
-       laws:['Law 27B3','Law 23','Law 26'], note:'If the offender changed his call before you arrived, the change stands, unless LHO chooses to accept the insufficient bid. Then rule as above (Law 27C).'}
- }},
- {id:'lot', title:'Lead out of turn during play', laws:'Laws 53–56', kw:'lead out of turn later wrong hand led from wrong hand declarer led from wrong hand defender led out of turn during the play',
-  start:'lt1', nodes:{
-  lt1:{q:'Who led out of turn?',
-       help:'For the opening lead, use the topic "Opening lead out of turn" instead.',
-       opts:[{t:'Declarer',sub:'from his own hand or from dummy',go:'lt_dec'},{t:'A defender',go:'lt_def'}]},
-  lt_dec:{q:'Explain the defenders\' options. Does either defender accept the lead?',
-       help:'Either defender may accept it. If the defender next to play plays a card to it, the lead is accepted.',
-       opts:[{t:'Yes, accepted',go:'lt_dacc'},{t:'No, they want it taken back',go:'lt_dturn'}]},
-  lt_dacc:{r:'Lead accepted: play on', pts:[
-       'The lead stands as if it had been made in turn.',
-       'Play continues from the next player in rotation.'],
-       laws:['Law 55A','Law 53']},
-  lt_dturn:{q:'Whose turn was it to lead?',
-       opts:[{t:'Declarer\'s, but he led from the wrong hand',sub:'e.g. from dummy instead of his own hand',go:'lt_dwrong'},{t:'A defender\'s',go:'lt_ddef'}]},
-  lt_dwrong:{r:'Declarer leads from the right hand', pts:[
-       'Declarer takes the card back and leads from the correct hand.',
-       'The card taken back is not a penalty card: declarer\'s cards never are.'],
-       laws:['Law 55B1','Law 48A'], note:'If declarer could have gained from the irregularity, the Director may adjust the score.'},
-  lt_ddef:{r:'Card goes back; the correct defender leads', pts:[
-       'Declarer returns the card to the hand it came from, with no penalty.',
-       'The defender whose turn it was then leads.'],
-       laws:['Law 55B2','Law 48A'], note:'If declarer could have gained from the irregularity, the Director may adjust the score.'},
-  lt_def:{q:'Explain declarer\'s options. Does declarer accept the lead?',
-       help:'If the next player in rotation plays to the lead, it is accepted.',
-       opts:[{t:'Yes, accepted',go:'lt_facc'},{t:'No',go:'lt_fturn'}]},
-  lt_facc:{r:'Lead accepted: play on', pts:[
-       'The lead stands as if it had been made in turn.',
-       'Play continues from the next player in rotation.'],
-       laws:['Law 56','Law 53']},
-  lt_fturn:{q:'Whose turn was it to lead?',
-       opts:[{t:'Declarer\'s (or dummy\'s)',go:'lt_fdec'},{t:'The other defender\'s',sub:'the offender\'s partner',go:'lt_fpart'}]},
-  lt_fdec:{r:'Major penalty card; declarer leads', pts:[
-       'The card led out of turn becomes a major penalty card, left face up on the table.',
-       'Declarer leads from the correct hand.',
-       'The offender must play the penalty card at his first legal opportunity.',
-       'If his partner wins the lead later while the penalty card is still on the table, declarer gets the lead options of Law 50D2.'],
-       laws:['Law 56','Law 50']},
-  lt_fpart:{r:'Major penalty card; partner leads, with declarer\'s options', pts:[
-       'The card led out of turn becomes a major penalty card, left face up on the table.',
-       'Before the correct defender leads, declarer may choose one of these:',
-       '1. Require him to lead the suit of the penalty card, or',
-       '2. Forbid him to lead that suit for as long as he keeps the lead.',
-       'If declarer chooses 1 or 2, the penalty card goes back to its owner\'s hand.',
-       'If declarer chooses neither, the defender may lead any card, and the penalty card stays on the table.'],
-       laws:['Law 56','Law 50D2']}
- }},
+ TOPICS_READY[0], TOPICS_READY[1], TOPICS_READY[2], TOPICS_READY[3],
  {id:'coot', title:'Call out of turn', laws:'Laws 28–32', kw:'call out of turn bid out of turn pass out of turn double out of turn', soon:true},
- {id:'pen', title:'Exposed & penalty cards', laws:'Laws 48–52', kw:'exposed card penalty card dropped card major minor faced card shown card',
-  start:'pc1', nodes:{
-  pc1:{q:'Whose card was exposed?',
-       opts:[{t:'Declarer\'s',go:'pc_dec'},{t:'A defender\'s',go:'pc_how'}]},
-  pc_dec:{r:'No penalty: declarer\'s cards are never penalty cards', pts:[
-       'Declarer picks the card up and carries on.',
-       'There is no rectification.'],
-       laws:['Law 48A'], note:'If declarer faced his cards with a statement about the rest of the play, treat it as a claim (Law 48B and Laws 68–71).'},
-  pc_how:{q:'How was the card exposed?',
-       help:'A defender\'s card is exposed if it was led or played, or held so that his partner could have seen its face.',
-       opts:[{t:'Played or led on purpose',sub:'e.g. led out of turn, or played and then changed',go:'pc_major'},
-             {t:'By accident',sub:'dropped, or two cards played to one trick',go:'pc_rank'}]},
-  pc_rank:{q:'Is it an honour (ace, king, queen, jack or ten)?',
-       opts:[{t:'Yes, an honour',go:'pc_major'},{t:'No, nine or lower',go:'pc_minor'}]},
-  pc_minor:{r:'Minor penalty card', pts:[
-       'The card stays face up on the table.',
-       'The offender may not play another card below an honour in that suit until he has played the penalty card. He may play an honour instead.',
-       'There are no lead restrictions on his partner.',
-       'Declarer may use what the card shows. For the offender\'s partner it is unauthorised information.'],
-       laws:['Law 50B','Law 50C','Law 50E'], note:'If a defender has two or more penalty cards that he could legally play, declarer chooses which one he must play (Law 51).'},
-  pc_major:{r:'Major penalty card', pts:[
-       'The card stays face up on the table until it is played.',
-       'The offender must play it at his first legal opportunity: leading, following suit, discarding or ruffing.',
-       'When his partner wins the lead, declarer chooses: require that suit, forbid that suit for as long as partner keeps the lead (in either case the card goes back to hand), or let partner lead anything and leave the card on the table.',
-       'Declarer may use what the card shows. For the offender\'s partner it is unauthorised information.'],
-       laws:['Law 50B','Law 50D','Law 50E'], note:'If he has two or more penalty cards that he could legally play, declarer chooses which (Law 51). If he fails to play a penalty card when he must, declarer may accept the play or require the penalty card instead (Law 52).'}
- }},
+ TOPICS_READY[4],
  {id:'claim', title:'Claims & concessions', laws:'Laws 68–71', kw:'claim concession claimed conceded contested claim', soon:true},
  {id:'ui', title:'Hesitation & unauthorised information', laws:'Law 16', kw:'hesitation unauthorised information ui break in tempo slow pause huddle', soon:true}
 ];
@@ -292,6 +784,9 @@ const app=document.getElementById('app'), q=document.getElementById('q');
 let cur=null, path=[];
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const suits=s=>esc(s).replace(/[♥♦]/g,m=>'<span class="suit">'+m+'</span>');
+// {term} -> tappable term explained in GLOSSARY (4 Dec)
+const fmt=s=>suits(s).replace(/\{([^}]+)\}/g,(m,t)=>GLOSSARY[t]?'<button class="term" data-t="'+t+'">'+t+'</button>':t);
+const plain=s=>String(s).replace(/[{}]/g,'');
 
 // ---------- LICENCE: 2-month free trial, then Annual £10 or Lifetime £25 (codes in license.js) ----------
 const LM=new LicenseManager();
@@ -345,26 +840,34 @@ function tile(t){
 function bindTiles(){app.querySelectorAll('button.tile').forEach(b=>b.onclick=()=>open(b.dataset.id));}
 function open(id){if(locked()){licence();return;} cur=TOPICS.find(t=>t.id===id); path=[]; show(cur.start);}
 function show(nid){
-  const n=cur.nodes[nid], trail=path.map(p=>`<div>• ${suits(p.q)} <b>${suits(p.a)}</b></div>`).join('');
+  const n=cur.nodes[nid], trail=path.map(p=>`<div>• ${suits(plain(p.q))} <b>${suits(plain(p.a))}</b></div>`).join('');
   let h=`<div class="crumb">${esc(cur.title)} · ${cur.laws}</div>`;
+  if(cur.ex) h+=`<div class="ex"><b>Example:</b> ${fmt(cur.ex)}</div>`;
   if(n.q){
-    h+=`<div class="q"><h2>${suits(n.q)}</h2>${n.help?`<p class="help">${suits(n.help)}</p>`:''}
-      <div class="opts">${n.opts.map((o,i)=>`<button class="opt" data-i="${i}">${suits(o.t)}${o.sub?`<span class="sub">${suits(o.sub)}</span>`:''}</button>`).join('')}</div></div>`;
+    h+=`<div class="q"><h2>${fmt(n.q)}</h2>${n.help?`<p class="help">${fmt(n.help)}</p>`:''}
+      <div class="opts">${n.opts.map((o,i)=>`<button class="opt" data-i="${i}">${suits(plain(o.t))}${o.sub?`<span class="sub">${suits(plain(o.sub))}</span>`:''}</button>`).join('')}</div></div>`;
   } else {
-    h+=`<div class="ruling"><h3>${suits(n.r)}</h3><ul>${n.pts.map(p=>`<li>${suits(p)}</li>`).join('')}</ul>
-      <div class="laws">${n.laws.map(l=>`<span class="law">${l}</span>`).join('')}</div>
-      ${n.note?`<div class="note">${suits(n.note)}</div>`:''}</div>`;
+    h+=`<div class="ruling"><h3>${fmt(n.r)}</h3><ul>${n.pts.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>
+      ${n.say?`<div class="say"><div class="sayh">Say to the table</div>“${fmt(n.say)}”</div>`:''}
+      ${n.note?`<div class="note">${fmt(n.note)}</div>`:''}
+      <div class="laws">${n.laws.map(l=>`<span class="law">${l}</span>`).join('')}</div></div>`;
   }
+  h+=`<div class="gloss" id="gloss" hidden></div>`;
   if(trail) h+=`<div class="trail">${trail}</div>`;
   h+=`<div class="row">${path.length?'<button class="btn" id="back">← Back</button>':''}
       ${n.r&&'speechSynthesis' in window?'<button class="btn" id="say">🔊 Read aloud</button>':''}
       <button class="btn gold" id="again">${n.r?'New ruling':'All topics'}</button></div>`;
   app.innerHTML=h; scrollTo(0,0);
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=n.opts[b.dataset.i]; path.push({id:nid,q:n.q,a:o.t}); show(o.go);});
+  app.querySelectorAll('.term').forEach(b=>b.onclick=e=>{e.stopPropagation(); const g=document.getElementById('gloss'), t=b.dataset.t;
+    if(!g.hidden&&g.dataset.t===t){g.hidden=true;return;}
+    g.dataset.t=t; g.innerHTML=`<b>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</b>: ${esc(GLOSSARY[t])}`; g.hidden=false;
+    b.closest('.q,.ruling,.ex').after(g); g.scrollIntoView({block:'nearest',behavior:'smooth'});});
   const bk=document.getElementById('back'); if(bk) bk.onclick=()=>{const p=path.pop(); show(p.id);};
   document.getElementById('again').onclick=home;
   const sy=document.getElementById('say'); if(sy) sy.onclick=()=>{speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance((n.r+'. '+n.pts.join(' ')+' '+n.laws.join(', ')).replace(/♥/g,' hearts').replace(/♦/g,' diamonds').replace(/♠/g,' spades').replace(/♣/g,' clubs'));
+    const txt=plain(n.r+'. '+(n.say?n.say+' ':'')+n.pts.join(' ')+' '+n.laws.join(', '));
+    const u=new SpeechSynthesisUtterance(txt.replace(/♥/g,' hearts').replace(/♦/g,' diamonds').replace(/♠/g,' spades').replace(/♣/g,' clubs'));
     u.lang='en-GB'; speechSynthesis.speak(u);};
 }
 function search(text){
