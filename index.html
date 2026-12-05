@@ -95,6 +95,8 @@ const GLOSSARY = {
  "major penalty card": "An honour (ace, king, queen, jack or ten) shown by accident, or any card shown on purpose, such as a lead out of turn. It must be played at the first legal chance, and declarer may control partner's next lead.",
  "minor penalty card": "A single small card (nine or lower) shown by accident. The player cannot play another small card of that suit before it, but may play an honour of the suit instead.",
  "adjusted score": "A score the Director gives instead of the table result. Look at all four hands and work out the result that would most likely have happened without the irregularity, then score the board as that.",
+ "logical alternative": "A different call or play that a fair number of players of the same standard would seriously consider, and some would actually choose, using the same methods.",
+ "normal play": "Any play a player of that standard might make, including a careless or inferior one, but not an irrational one.",
  "comparable call": "A replacement call with the same or a similar meaning as the one taken back, or a more precise version of it, so partner learns nothing extra.",
  "lead restrictions": "If the offender's side defends, declarer may be allowed to require or forbid the lead of a particular suit when the offender's partner makes the opening lead.",
  "unauthorised information": "Something a player learns from his partner's irregularity, such as seeing a penalty card. He must not let it guide his own bidding or play."
@@ -708,6 +710,265 @@ const TOPICS_READY = [
   }
  },
  {
+  "id": "coot",
+  "title": "Call out of turn",
+  "laws": "Laws 28–32",
+  "kw": "call out of turn bid out of turn pass out of turn double out of turn redouble out of rotation wrong dealer",
+  "ex": "East is dealer, but South opens 1♥ before East has called.",
+  "short": "The next player may accept the call. If not, it is cancelled and the auction goes back to the right player. Then, depending on whose turn it was and what the offender bids next, his partner usually has to pass once, or not at all.",
+  "start": "co1",
+  "nodes": {
+   "co1": {
+    "q": "Has anyone called since the call out of turn?",
+    "opts": [
+     {
+      "t": "Yes, the next player (the offender's left-hand opponent) has called",
+      "sub": "e.g. West has bid over South's 1♥",
+      "go": "co_acc"
+     },
+     {
+      "t": "Yes, the player whose turn it really was has called",
+      "sub": "e.g. East, the dealer, has now opened",
+      "go": "co_28b"
+     },
+     {
+      "t": "No, nobody has called",
+      "go": "co_ask"
+     }
+    ]
+   },
+   "co_acc": {
+    "r": "Accepted: carry on",
+    "pts": [
+     "By calling, the next player has accepted the call out of turn.",
+     "It stands as if it had been made in turn, and the auction carries on. There is no penalty."
+    ],
+    "say": "West has called, so South's 1♥ stands. Please carry on.",
+    "laws": [
+     "Law 29A"
+    ]
+   },
+   "co_28b": {
+    "r": "Call cancelled, no penalty",
+    "pts": [
+     "Because the right player called before you ruled, the call out of turn is simply cancelled.",
+     "The auction carries on as if it had never been made. There is no penalty.",
+     "But the offender's partner now knows about it: that is {unauthorised information}, and he must not let it guide his bidding."
+    ],
+    "say": "South's call is cancelled and the auction carries on. North, please don't let it influence you.",
+    "laws": [
+     "Law 28B",
+     "Law 16C"
+    ]
+   },
+   "co_ask": {
+    "q": "Ask the next player (West): do you want to accept South's call?",
+    "help": "If he accepts, he simply makes his call. A double or redouble that would not have been allowed in turn (such as doubling partner) cannot be accepted.",
+    "opts": [
+     {
+      "t": "Yes, West accepts",
+      "go": "co_acc"
+     },
+     {
+      "t": "No",
+      "go": "co_what"
+     }
+    ]
+   },
+   "co_what": {
+    "q": "Was the call out of turn a pass, a bid, or a double or redouble?",
+    "help": "An artificial pass (one that shows something, such as a strong hand) counts as a bid.",
+    "opts": [
+     {
+      "t": "A pass",
+      "go": "co_pwho"
+     },
+     {
+      "t": "A bid",
+      "go": "co_bwho"
+     },
+     {
+      "t": "A double or redouble",
+      "go": "co_dwho"
+     }
+    ]
+   },
+   "co_pwho": {
+    "q": "Whose turn was it?",
+    "opts": [
+     {
+      "t": "His right-hand opponent's",
+      "sub": "e.g. East is dealer, but South passes first",
+      "go": "co_p_rho"
+     },
+     {
+      "t": "His partner's, or his left-hand opponent's",
+      "sub": "and the offender had not called before",
+      "go": "co_any"
+     },
+     {
+      "t": "His left-hand opponent's, and he had already called",
+      "go": "co_change"
+     }
+    ]
+   },
+   "co_p_rho": {
+    "r": "He must pass at his next turn",
+    "pts": [
+     "The pass out of turn is cancelled. The auction goes back to the player whose turn it was, who calls as normal.",
+     "When the offender's turn comes round, he must pass. After that he may bid freely.",
+     "His partner is not restricted."
+    ],
+    "say": "The pass is cancelled. East, it's your call. South, you must pass this time round, then you can bid as normal.",
+    "laws": [
+     "Law 30A"
+    ]
+   },
+   "co_bwho": {
+    "q": "Whose turn was it?",
+    "opts": [
+     {
+      "t": "His right-hand opponent's",
+      "sub": "e.g. East is dealer, but South opens 1♥",
+      "go": "co_b_rho"
+     },
+     {
+      "t": "His partner's, or his left-hand opponent's",
+      "sub": "and the offender had not called before",
+      "go": "co_any"
+     },
+     {
+      "t": "His left-hand opponent's, and he had already called",
+      "go": "co_change"
+     }
+    ]
+   },
+   "co_b_rho": {
+    "q": "The call is cancelled and East calls. What does East do?",
+    "opts": [
+     {
+      "t": "East passes",
+      "go": "co_repeat"
+     },
+     {
+      "t": "East bids, doubles or redoubles",
+      "go": "co_any"
+     }
+    ]
+   },
+   "co_repeat": {
+    "r": "South repeats his bid: no penalty",
+    "pts": [
+     "South must make the same bid again (1♥).",
+     "Then the auction carries on normally. There is no penalty."
+    ],
+    "say": "East has passed, so South, please bid 1♥ again. Then carry on as normal.",
+    "laws": [
+     "Law 31A1"
+    ]
+   },
+   "co_dwho": {
+    "q": "Whose turn was it?",
+    "opts": [
+     {
+      "t": "His right-hand opponent's",
+      "go": "co_d_rho"
+     },
+     {
+      "t": "His partner's",
+      "go": "co_any"
+     },
+     {
+      "t": "His left-hand opponent's, and he had already called",
+      "go": "co_change"
+     }
+    ]
+   },
+   "co_d_rho": {
+    "q": "The double is cancelled and the right player calls. What does he do?",
+    "opts": [
+     {
+      "t": "He passes",
+      "go": "co_repeatd"
+     },
+     {
+      "t": "He bids, doubles or redoubles",
+      "go": "co_any"
+     }
+    ]
+   },
+   "co_repeatd": {
+    "r": "The offender repeats his double: no penalty",
+    "pts": [
+     "The offender must repeat his double (or redouble).",
+     "There is no penalty, unless the double would not have been allowed (such as doubling his own partner). Then Law 36 applies."
+    ],
+    "say": "Please repeat your double, and then carry on as normal.",
+    "laws": [
+     "Law 32A1",
+     "Law 36"
+    ]
+   },
+   "co_any": {
+    "q": "When the offender's turn comes, what does he call?",
+    "help": "His partner may call freely in the meantime, but must not use what he learned from the cancelled call.",
+    "opts": [
+     {
+      "t": "A call with the same or similar meaning",
+      "sub": "a {comparable call}, e.g. the same bid again",
+      "go": "co_comp"
+     },
+     {
+      "t": "Anything else",
+      "sub": "e.g. a different suit, a pass or a double",
+      "go": "co_once"
+     }
+    ]
+   },
+   "co_comp": {
+    "r": "No penalty: carry on",
+    "pts": [
+     "The new call means much the same as the cancelled one, so the auction carries on normally.",
+     "There are no {lead restrictions}.",
+     "At the end of the hand: if the other side lost out because of the call out of turn, give an {adjusted score}."
+    ],
+    "say": "That's fine. Please carry on. I may look at the result at the end of the hand.",
+    "laws": [
+     "Laws 30–32",
+     "Law 23A",
+     "Law 23C"
+    ]
+   },
+   "co_once": {
+    "r": "His partner must pass once",
+    "pts": [
+     "The offender's partner must pass at his next turn to call. After that he may bid normally.",
+     "If the offender's side ends up defending, declarer may have {lead restrictions}.",
+     "The partner must not let the cancelled call guide his bidding: that would be using {unauthorised information}."
+    ],
+    "say": "North, you must pass at your next turn. After that you can bid as normal.",
+    "laws": [
+     "Laws 30–32",
+     "Law 26B",
+     "Law 16C"
+    ]
+   },
+   "co_change": {
+    "r": "Treat it as a change of call",
+    "pts": [
+     "A player who has already called, and then calls again at his left-hand opponent's turn, is really changing his call.",
+     "Rule as a change of call: a slip of the hand (he pulled out the wrong card) may be put right at once; a change of mind is not allowed, and his first call stands.",
+     "His partner must not use what he learned from the withdrawn call."
+    ],
+    "say": "That counts as a change of call. Let me check whether it was a slip.",
+    "laws": [
+     "Law 25",
+     "Law 16C"
+    ]
+   }
+  }
+ },
+ {
   "id": "pen",
   "title": "Exposed & penalty cards",
   "laws": "Laws 48–52",
@@ -806,15 +1067,212 @@ const TOPICS_READY = [
     "note": "If he has two or more penalty cards that he could play legally, declarer chooses which (Law 51). If he does not play a penalty card when he must, declarer may accept the card he played, or make him play the penalty card instead (Law 52)."
    }
   }
+ },
+ {
+  "id": "claim",
+  "title": "Claims & concessions",
+  "laws": "Laws 68–71",
+  "kw": "claim concession claimed conceded contested claim disputed claim rest are mine",
+  "ex": "Declarer puts his cards face up and says \"The rest are mine\", and a defender disagrees.",
+  "short": "Play stops at a claim. If everyone agrees, the claim stands. If not, rule on what the claimer said, and give any doubtful trick to the other side.",
+  "start": "cl1",
+  "nodes": {
+   "cl1": {
+    "q": "What happened?",
+    "opts": [
+     {
+      "t": "Everyone agreed the claim",
+      "go": "cl_agree"
+     },
+     {
+      "t": "Someone disputes the claim",
+      "go": "cl_disp"
+     },
+     {
+      "t": "They agreed, but now someone says they would have won a trick",
+      "sub": "e.g. a defender conceded a trick he could not lose",
+      "go": "cl_back"
+     },
+     {
+      "t": "A defender conceded, but his partner objected at once",
+      "go": "cl_def"
+     }
+    ]
+   },
+   "cl_agree": {
+    "r": "Agreed: score it as claimed",
+    "pts": [
+     "Once the other side agrees, the claim stands and play is over.",
+     "Score the board as claimed."
+    ],
+    "say": "Agreed. Please score it as claimed.",
+    "laws": [
+     "Law 69A"
+    ]
+   },
+   "cl_back": {
+    "r": "An agreement can be undone",
+    "pts": [
+     "Up to the end of the correction period, you may cancel an agreed claim or concession if a player gave up a trick his side would very likely have won by playing on.",
+     "Look at all four hands. If that trick would have been won by any {normal play}, give it back to them."
+    ],
+    "say": "Let me look at all four hands to see whether that trick would have been won.",
+    "laws": [
+     "Law 69B",
+     "Law 71"
+    ]
+   },
+   "cl_def": {
+    "r": "No concession: play on",
+    "pts": [
+     "If his partner objects straight away, there has been no concession. Play carries on.",
+     "Both defenders must not use what they learned from the concession: that is {unauthorised information}."
+    ],
+    "say": "There's no concession, so please play on. Defenders, please don't use what was said.",
+    "laws": [
+     "Law 68B2",
+     "Law 16"
+    ]
+   },
+   "cl_disp": {
+    "r": "Rule on the disputed claim",
+    "pts": [
+     "Play stops. Ask the claimer to repeat exactly what he said when he claimed.",
+     "Have all four hands put face up, and hear the objection.",
+     "Decide the result as fairly as you can, but give any doubtful point to the other side. The claimer plays the way he said; where he said nothing, he may make any {normal play}, including a careless one.",
+     "If he did not mention a trump still out, and could lose a trick to it by any normal play, give that trick to the other side.",
+     "He may not now choose a successful line he did not mention, such as a finesse or a squeeze, unless it was obvious from what he said."
+    ],
+    "say": "Please stop playing. Let me see all four hands, and could you repeat exactly what you said when you claimed?",
+    "laws": [
+     "Law 68D",
+     "Law 70"
+    ]
+   }
+  }
+ },
+ {
+  "id": "ui",
+  "title": "Hesitation & unauthorised information",
+  "laws": "Laws 16, 73",
+  "kw": "hesitation unauthorised information ui break in tempo slow pause huddle tempo thought long",
+  "ex": "North thinks for a long time, then passes. South, with a borderline hand, bids on, and it works.",
+  "short": "Thinking is allowed. But partner must not choose a call or play that the hesitation could have suggested, when a less successful one was a {logical alternative}. If he did and the other side lost out, adjust the score.",
+  "start": "ui1",
+  "nodes": {
+   "ui1": {
+    "q": "When were you called?",
+    "opts": [
+     {
+      "t": "As soon as it happened",
+      "sub": "during the auction or play",
+      "go": "ui_now"
+     },
+     {
+      "t": "At the end of the hand",
+      "go": "ui2"
+     }
+    ]
+   },
+   "ui_now": {
+    "r": "Note it, and play on",
+    "pts": [
+     "If both sides agree there was a hesitation, note it. If they disagree, note what each side says.",
+     "Do not rule yet. Let the auction and play carry on normally.",
+     "Ask the players to call you back at the end of the hand if they think they lost out."
+    ],
+    "say": "Thank you. Please carry on, and call me back at the end of the hand if you think it mattered.",
+    "laws": [
+     "Law 16B2",
+     "Law 16B3"
+    ]
+   },
+   "ui2": {
+    "q": "Was there a clear hesitation?",
+    "help": "Both sides agree, or you are satisfied that it happened. A normal pause to think is not a hesitation in this sense.",
+    "opts": [
+     {
+      "t": "Yes",
+      "go": "ui3"
+     },
+     {
+      "t": "No",
+      "go": "ui_ok"
+     }
+    ]
+   },
+   "ui3": {
+    "q": "Could the hesitation have suggested what partner then did?",
+    "help": "e.g. a slow pass suggests extra values, which makes bidding on more attractive.",
+    "opts": [
+     {
+      "t": "Yes",
+      "go": "ui4"
+     },
+     {
+      "t": "No",
+      "go": "ui_ok"
+     }
+    ]
+   },
+   "ui4": {
+    "q": "Was there a {logical alternative}?",
+    "help": "Would a fair number of players of the same standard have seriously considered a different action, such as passing, and some actually chosen it?",
+    "opts": [
+     {
+      "t": "Yes",
+      "go": "ui5"
+     },
+     {
+      "t": "No, his action was clear-cut",
+      "go": "ui_ok"
+     }
+    ]
+   },
+   "ui5": {
+    "q": "Did the other side lose out because of it?",
+    "opts": [
+     {
+      "t": "Yes",
+      "go": "ui_adj"
+     },
+     {
+      "t": "No",
+      "go": "ui_ok"
+     }
+    ]
+   },
+   "ui_ok": {
+    "r": "The result stands",
+    "pts": [
+     "There is no adjustment.",
+     "Thinking about a call is not wrong in itself. Only using a partner's hesitation is."
+    ],
+    "say": "The result stands. Thank you for calling me.",
+    "laws": [
+     "Law 16B",
+     "Law 73C"
+    ]
+   },
+   "ui_adj": {
+    "r": "Adjust the score",
+    "pts": [
+     "Cancel the table result.",
+     "Work out what would most likely have happened if partner had taken the {logical alternative}, and score the board as that: an {adjusted score}.",
+     "The player who hesitated did nothing wrong. It is his partner who must not use the hesitation.",
+     "If a player hesitated on purpose to mislead, or a pair does this regularly, a procedural penalty may also be given."
+    ],
+    "say": "I'm adjusting the score to what would most likely have happened without the hesitation.",
+    "laws": [
+     "Law 16B1",
+     "Law 12C",
+     "Law 73C"
+    ]
+   }
+  }
  }
 ];
-const TOPICS = [
- TOPICS_READY[0], TOPICS_READY[1], TOPICS_READY[2], TOPICS_READY[3],
- {id:'coot', title:'Call out of turn', laws:'Laws 28–32', kw:'call out of turn bid out of turn pass out of turn double out of turn', soon:true},
- TOPICS_READY[4],
- {id:'claim', title:'Claims & concessions', laws:'Laws 68–71', kw:'claim concession claimed conceded contested claim', soon:true},
- {id:'ui', title:'Hesitation & unauthorised information', laws:'Law 16', kw:'hesitation unauthorised information ui break in tempo slow pause huddle', soon:true}
-];
+const TOPICS = TOPICS_READY;
 
 // ---------- APP ----------
 const app=document.getElementById('app'), q=document.getElementById('q');
@@ -866,7 +1324,7 @@ document.getElementById('licLink').onclick=e=>{e.preventDefault();licence();};
 function home(){
   cur=null; path=[]; q.value='';
   if(locked()){licence();return;}
-  app.innerHTML=licBar()+`<div class="proto"><b>Sample version.</b> Five topics are ready to try; the others are coming. The rulings are being checked.</div>
+  app.innerHTML=licBar()+`<div class="proto"><b>New.</b> All eight topics are ready to try. The rulings are still being checked.</div>
   <div class="grid">${TOPICS.map(tile).join('')}</div>`;
   bindTiles(); bindLic(); scrollTo(0,0);
 }
