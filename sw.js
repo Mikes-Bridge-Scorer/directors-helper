@@ -1,12 +1,12 @@
-/* Director's Ruling Helper: works offline once opened. Change VERSION to push an update.
+/* Declarer Challenge: works offline once opened. Change VERSION to push an update.
    SHIP WIFI: on a ship's wifi without an internet package the phone thinks it is online, but requests
    hang or are answered by the ship's login page. So the network only gets WAIT_MS to give a proper
    reply; otherwise the saved copy is used straight away (a late reply still updates the saved copy for
    next time). A login page or redirect is never saved: pages must carry the app's mark,
    data must be real JSON, pictures must be pictures. Pictures and icons are cache-first. */
-const VERSION='tdh-2026-12-17a';
+const VERSION='declarer-challenge-v7';
 const WAIT_MS=3500;
-const FILES=["./", "./index.html", "./license.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const FILES=["./", "./index.html", "./hands.json", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(FILES.map(u=>
     fetch(new Request(u,{cache:'reload'})).then(r=>genuine(r,new URL(u,location).pathname).then(ok=>{if(!ok)throw new Error(u);return c.put(u,r);}))
@@ -17,7 +17,7 @@ self.addEventListener('activate',e=>{
 });
 const good=r=>r&&r.ok&&!r.redirected&&r.type!=='opaqueredirect';
 // a ship's login page can arrive looking like a normal page, so check it really is ours before saving
-const MARK='Ruling Helper';
+const MARK='Declarer';
 function genuine(r,path){
   if(!good(r))return Promise.resolve(false);
   const ct=(r.headers.get('content-type')||'').toLowerCase();
